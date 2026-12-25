@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { Menu, Search, X } from "lucide-react";
-import { WillowbrookWordmark } from "@/components/brand/WillowbrookMarks";
+import { WillowbrookCrest, WillowbrookWordmark } from "@/components/brand/WillowbrookMarks";
 import { ButtonLink, Container } from "@/components/ui";
 import { QuickSearch } from "@/components/editorial/QuickSearch";
 import { LanguageToggle } from "@/components/editorial/LanguageToggle";
@@ -76,8 +76,8 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
         className={cn(
           "fixed top-0 right-0 left-0 z-40 transition-colors duration-300 no-print border-b",
           isDesktopOverlay
-            ? "border-rule bg-ivory/98 text-forest lg:border-ivory/15 lg:bg-forest-deep/45 lg:text-ivory lg:backdrop-blur-[2px]"
-            : "border-rule bg-ivory/98 text-forest backdrop-blur-[2px]"
+            ? "border-[var(--m-green)] bg-[var(--m-green)] text-white lg:border-ivory/15 lg:bg-forest-deep/45 lg:text-ivory lg:backdrop-blur-[2px]"
+            : "border-[var(--m-green)] bg-[var(--m-green)] text-white lg:border-rule lg:bg-ivory/98 lg:text-forest lg:backdrop-blur-[2px]"
         )}
       >
         <Container className="flex h-[68px] items-center justify-between gap-2 sm:gap-4 lg:h-[74px]">
@@ -87,8 +87,14 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
             aria-label="The Willowbrook School"
             className="shrink-0"
           >
-            {/* Mobile always dark on crisp ivory bar */}
-            <WillowbrookWordmark tone="dark" compact className="lg:hidden" />
+            {/* Mobile crest and wordmark on the deep-green header */}
+            <span className="inline-flex items-center gap-2.5 text-white lg:hidden">
+              <WillowbrookCrest size={36} className="text-[var(--m-cream)]" />
+              <span className="flex flex-col leading-none">
+                <span className="font-display text-[17px] tracking-[-0.02em]">The Willowbrook</span>
+                <span className="mt-1 text-[8px] font-semibold uppercase tracking-[0.24em] text-white/70">School</span>
+              </span>
+            </span>
             {/* Desktop adapts over full-bleed hero */}
             <WillowbrookWordmark
               tone={isDesktopOverlay ? "light" : "dark"}
@@ -152,23 +158,15 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
             </ButtonLink>
           </div>
 
-          {/* Mobile Controls — language switcher visible directly + clean search & menu */}
-          <div className="flex items-center gap-0.5 sm:gap-1.5 lg:hidden">
-            <LanguageToggle tone="dark" compact className="mr-0.5 hidden sm:inline-flex" />
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              aria-label={t.nav.search}
-              className="inline-flex h-11 w-10 items-center justify-center text-forest transition-colors hover:text-terracotta-text cursor-pointer"
-            >
-              <Search className="h-[19px] w-[19px] stroke-[1.6]" />
-            </button>
+          {/* Mobile language and menu controls */}
+          <div className="flex items-center gap-1.5 lg:hidden">
+            <LanguageToggle tone="light" compact className="mr-0.5" />
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label={mobileOpen ? t.nav.closeMenu : t.nav.openMenu}
               aria-expanded={mobileOpen}
-              className="inline-flex h-11 w-10 items-center justify-center text-forest transition-colors hover:text-terracotta-text cursor-pointer"
+              className="inline-flex h-11 w-11 items-center justify-center text-white transition-colors hover:text-[var(--m-peach)] cursor-pointer"
             >
               {mobileOpen ? (
                 <X className="h-5 w-5 stroke-[1.6]" />
@@ -188,13 +186,16 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.22, ease: EASE_EDITORIAL }}
-            className="fixed inset-0 top-[68px] z-30 overflow-y-auto bg-ivory lg:hidden no-print"
+            className="fixed inset-0 top-[68px] z-30 overflow-y-auto bg-[var(--m-cream)] text-[var(--m-green)] lg:hidden no-print"
             role="dialog"
             aria-modal="true"
             aria-label="Mobile navigation"
           >
             <Container className="flex min-h-full flex-col justify-between py-6">
               <div>
+                <button type="button" onClick={() => { setMobileOpen(false); setSearchOpen(true); }} className="mb-5 flex min-h-12 w-full items-center gap-3 border border-[var(--m-green)]/20 bg-white px-4 text-sm text-[var(--m-green)]" aria-label={t.nav.search}>
+                  <Search className="h-4 w-4" />{t.nav.search}
+                </button>
                 <div className="mb-4 flex items-center justify-between border-b border-rule pb-4">
                   <span className="text-xs font-medium uppercase tracking-[0.12em] text-ink-subtle">
                     {t.nav.languageLabel}
