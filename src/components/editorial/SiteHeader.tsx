@@ -8,88 +8,89 @@ import { ChevronDown, Menu, Search, X, ArrowUpRight } from "lucide-react";
 import { WillowbrookWordmark } from "@/components/brand/WillowbrookMarks";
 import { ButtonLink, Container } from "@/components/ui";
 import { QuickSearch } from "@/components/editorial/QuickSearch";
-import { SCHOOL } from "@/data/school";
+import { LanguageToggle } from "@/components/editorial/LanguageToggle";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { cn } from "@/lib/cn";
 import { EASE_EDITORIAL } from "@/lib/motion";
 
-interface NavGroup {
-  label: string;
-  href: string;
-  children?: { label: string; href: string; desc: string }[];
-}
-
-const NAV_GROUPS: NavGroup[] = [
-  {
-    label: "About",
-    href: "/about",
-    children: [
-      { label: "About the School", href: "/about", desc: "Our story, mission & heritage" },
-      { label: "Our Philosophy", href: "/philosophy", desc: "Inquiry-led bilingual pedagogy" },
-      { label: "Leadership", href: "/leadership", desc: "Principal's message & governance" },
-      { label: "Faculty & Teachers", href: "/faculty", desc: "Meet our educators & ateliers" },
-    ],
-  },
-  {
-    label: "Academics",
-    href: "/academics",
-    children: [
-      { label: "Academic Overview", href: "/academics", desc: "Early Years through Grade 5" },
-      { label: "Seedlings & Sprouts", href: "/academics/seedlings", desc: "Early Years foundations (Ages 3–5)" },
-      { label: "Grade 1 – Grade 3", href: "/academics/grade-1", desc: "Lower Primary curiosity & literacy" },
-      { label: "Grade 4 – Grade 5", href: "/academics/grade-5", desc: "Upper Primary seminars & capstone" },
-    ],
-  },
-  {
-    label: "Campus",
-    href: "/campus-life",
-    children: [
-      { label: "Campus Life", href: "/campus-life", desc: "Daily rhythm, care & community" },
-      { label: "Facilities", href: "/facilities", desc: "Courtyard, library, studios & gardens" },
-      { label: "Student Activities", href: "/activities", desc: "Choir, ceramics, sketching & clubs" },
-      { label: "Gallery", href: "/gallery", desc: "Editorial photographs of campus" },
-    ],
-  },
-  {
-    label: "Admissions",
-    href: "/admissions",
-    children: [
-      { label: "Admissions Overview", href: "/admissions", desc: "Process, sessions & requirements" },
-      { label: "Apply Online", href: "/admissions/apply", desc: "8-step application wizard" },
-      { label: "Application Status", href: "/admissions/status", desc: "Lookup by reference code" },
-      { label: "FAQ", href: "/faq", desc: "Common family questions" },
-      { label: "Contact & Visit", href: "/contact", desc: "Arrange a morning walk" },
-    ],
-  },
-  {
-    label: "Journal",
-    href: "/news",
-    children: [
-      { label: "News & Announcements", href: "/news", desc: "Notes from classrooms & studios" },
-      { label: "Events Calendar", href: "/events", desc: "Open mornings, recitals & dates" },
-    ],
-  },
-];
-
 export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
   const pathname = usePathname();
+  const { lang, t } = useLanguage();
   const [scrolled, setScrolled] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [mobileExpanded, setMobileExpanded] = useState<string | null>("About");
+  const [mobileExpanded, setMobileExpanded] = useState<string | null>("about");
   const navRef = useRef<HTMLDivElement>(null);
   const closeTimerRef = useRef<number | null>(null);
 
   const isOverlay = overlayHero && !scrolled && !mobileOpen && !openMenu;
+
+  const navGroups = [
+    {
+      id: "about",
+      label: t.nav.about,
+      href: "/about",
+      children: [
+        { ...t.nav.children.aboutSchool, href: "/about" },
+        { ...t.nav.children.philosophy, href: "/philosophy" },
+        { ...t.nav.children.leadership, href: "/leadership" },
+        { ...t.nav.children.faculty, href: "/faculty" },
+      ],
+    },
+    {
+      id: "academics",
+      label: t.nav.academics,
+      href: "/academics",
+      children: [
+        { ...t.nav.children.academicsOverview, href: "/academics" },
+        { ...t.nav.children.earlyYears, href: "/academics/seedlings" },
+        { ...t.nav.children.lowerPrimary, href: "/academics/grade-1" },
+        { ...t.nav.children.upperPrimary, href: "/academics/grade-5" },
+      ],
+    },
+    {
+      id: "campus",
+      label: t.nav.campus,
+      href: "/campus-life",
+      children: [
+        { ...t.nav.children.campusLife, href: "/campus-life" },
+        { ...t.nav.children.facilities, href: "/facilities" },
+        { ...t.nav.children.activities, href: "/activities" },
+        { ...t.nav.children.gallery, href: "/gallery" },
+      ],
+    },
+    {
+      id: "admissions",
+      label: t.nav.admissions,
+      href: "/admissions",
+      children: [
+        { ...t.nav.children.admissionsOverview, href: "/admissions" },
+        { ...t.nav.children.applyOnline, href: "/admissions/apply" },
+        { ...t.nav.children.appStatus, href: "/admissions/status" },
+        { ...t.nav.children.faq, href: "/faq" },
+        { ...t.nav.children.contact, href: "/contact" },
+      ],
+    },
+    {
+      id: "journal",
+      label: t.nav.journal,
+      href: "/news",
+      children: [
+        { ...t.nav.children.news, href: "/news" },
+        { ...t.nav.children.events, href: "/events" },
+      ],
+    },
+  ];
 
   const scheduleClose = () => {
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
     closeTimerRef.current = window.setTimeout(() => setOpenMenu(null), 150);
   };
 
-  const openGroup = (label: string) => {
+  const openGroup = (id: string) => {
     if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
-    setOpenMenu(label);
+    setOpenMenu(id);
   };
 
   useEffect(() => {
@@ -142,7 +143,7 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
             : "border-b border-rule bg-ivory/98 text-forest"
         )}
       >
-        <Container className="flex h-[72px] items-center justify-between gap-4 lg:h-[76px]">
+        <Container className="flex h-[72px] items-center justify-between gap-3 lg:h-[76px]">
           <Link
             href="/"
             onClick={() => {
@@ -163,22 +164,22 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
             />
           </Link>
 
-          {/* Desktop Navigation: Direct 1-click links + smooth flyout */}
+          {/* Desktop Navigation */}
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex lg:items-center lg:gap-7 xl:gap-8"
+            className="hidden lg:flex lg:items-center lg:gap-5 xl:gap-7"
           >
-            {NAV_GROUPS.map((group) => {
-              const isOpen = openMenu === group.label;
+            {navGroups.map((group) => {
+              const isOpen = openMenu === group.id;
               const isActive =
                 pathname === group.href ||
-                group.children?.some((c) => pathname.startsWith(c.href));
+                group.children.some((c) => pathname.startsWith(c.href));
 
               return (
                 <div
-                  key={group.label}
+                  key={group.id}
                   className="relative"
-                  onMouseEnter={() => openGroup(group.label)}
+                  onMouseEnter={() => openGroup(group.id)}
                   onMouseLeave={scheduleClose}
                 >
                   <div className="inline-flex items-center gap-0.5">
@@ -200,7 +201,7 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
                       type="button"
                       aria-label={`Toggle ${group.label} menu`}
                       aria-expanded={isOpen}
-                      onClick={() => setOpenMenu(isOpen ? null : group.label)}
+                      onClick={() => setOpenMenu(isOpen ? null : group.id)}
                       className={cn(
                         "p-1 transition-colors cursor-pointer",
                         isOverlay
@@ -219,7 +220,7 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
                   </div>
 
                   <AnimatePresence>
-                    {isOpen && group.children && (
+                    {isOpen && (
                       <motion.div
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -252,32 +253,32 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
             })}
           </nav>
 
-          {/* Desktop Right Actions */}
-          <div className="hidden lg:flex lg:items-center lg:gap-4">
+          {/* Desktop Right Actions + EN/বাংলা Switcher */}
+          <div className="hidden lg:flex lg:items-center lg:gap-3">
+            <LanguageToggle tone={isOverlay ? "light" : "dark"} compact />
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              aria-label="Search site (Ctrl+K)"
+              aria-label={`${t.nav.search} (Ctrl+K)`}
               className={cn(
-                "inline-flex h-9 items-center gap-2 rounded-[2px] border px-3 text-[12.5px] transition-colors cursor-pointer",
+                "inline-flex h-[36px] w-[36px] items-center justify-center rounded-[2px] border transition-colors cursor-pointer",
                 isOverlay
                   ? "border-ivory/30 text-ivory/90 hover:border-ivory/70 hover:text-ivory"
-                  : "border-rule text-ink-muted hover:border-forest hover:text-forest"
+                  : "border-rule-strong text-ink-muted hover:border-forest hover:text-forest"
               )}
             >
               <Search className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden xl:inline">Search</span>
             </button>
             <Link
               href="/login"
               className={cn(
-                "inline-flex items-center gap-1 text-[13px] font-medium tracking-[0.02em] transition-colors whitespace-nowrap",
+                "hidden xl:inline-flex items-center gap-1 px-1 text-[13px] font-medium tracking-[0.02em] transition-colors whitespace-nowrap",
                 isOverlay
                   ? "text-ivory/88 hover:text-ivory"
                   : "text-ink-muted hover:text-forest"
               )}
             >
-              <span>Portals</span>
+              <span>{t.nav.portals}</span>
               <ArrowUpRight className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
             </Link>
             <ButtonLink
@@ -285,7 +286,7 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
               variant={isOverlay ? "outlineDark" : "primary"}
               size="sm"
             >
-              Apply
+              {t.nav.apply}
             </ButtonLink>
           </div>
 
@@ -294,7 +295,7 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              aria-label="Search site"
+              aria-label={t.nav.search}
               className={cn(
                 "inline-flex h-10 w-10 items-center justify-center rounded-[2px] border transition-colors cursor-pointer",
                 isOverlay
@@ -304,21 +305,10 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
             >
               <Search className="h-4 w-4" />
             </button>
-            <Link
-              href="/admissions/apply"
-              className={cn(
-                "inline-flex h-10 items-center border px-3.5 text-[13px] font-medium rounded-[2px] whitespace-nowrap",
-                isOverlay
-                  ? "border-ivory/55 text-ivory"
-                  : "border-forest bg-forest text-ivory"
-              )}
-            >
-              Apply
-            </Link>
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
-              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              aria-label={mobileOpen ? t.nav.closeMenu : t.nav.openMenu}
               aria-expanded={mobileOpen}
               className={cn(
                 "inline-flex h-10 w-10 items-center justify-center rounded-[2px] border transition-colors cursor-pointer",
@@ -333,7 +323,7 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
         </Container>
       </header>
 
-      {/* Mobile Full-Height Editorial Menu */}
+      {/* Mobile Full-Height Editorial Menu with Language Toggle */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
@@ -347,57 +337,66 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
             aria-label="Mobile navigation"
           >
             <Container className="flex min-h-full flex-col justify-between py-6">
-              <div className="border-t border-rule">
-                {NAV_GROUPS.map((group) => {
-                  const expanded = mobileExpanded === group.label;
-                  return (
-                    <div key={group.label} className="border-b border-rule">
-                      <button
-                        type="button"
-                        aria-expanded={expanded}
-                        onClick={() =>
-                          setMobileExpanded(expanded ? null : group.label)
-                        }
-                        className="flex min-h-[56px] w-full items-center justify-between py-3 text-left cursor-pointer"
-                      >
-                        <span className="font-display text-2xl text-forest">
-                          {group.label}
-                        </span>
-                        <ChevronDown
-                          aria-hidden="true"
-                          className={cn(
-                            "h-4 w-4 text-ink-muted transition-transform duration-200",
-                            expanded && "rotate-180"
+              <div>
+                <div className="mb-5 flex items-center justify-between border-b border-rule pb-4">
+                  <span className="text-xs font-medium tracking-[0.1em] uppercase text-ink-subtle">
+                    {lang === "bn" ? "ভাষা নির্বাচন করুন" : "Language"}
+                  </span>
+                  <LanguageToggle tone="dark" />
+                </div>
+
+                <div className="border-t border-rule">
+                  {navGroups.map((group) => {
+                    const expanded = mobileExpanded === group.id;
+                    return (
+                      <div key={group.id} className="border-b border-rule">
+                        <button
+                          type="button"
+                          aria-expanded={expanded}
+                          onClick={() =>
+                            setMobileExpanded(expanded ? null : group.id)
+                          }
+                          className="flex min-h-[54px] w-full items-center justify-between py-3 text-left cursor-pointer"
+                        >
+                          <span className="font-display text-2xl text-forest">
+                            {group.label}
+                          </span>
+                          <ChevronDown
+                            aria-hidden="true"
+                            className={cn(
+                              "h-4 w-4 text-ink-muted transition-transform duration-200",
+                              expanded && "rotate-180"
+                            )}
+                          />
+                        </button>
+                        <AnimatePresence initial={false}>
+                          {expanded && (
+                            <motion.div
+                              initial={{ height: 0, opacity: 0 }}
+                              animate={{ height: "auto", opacity: 1 }}
+                              exit={{ height: 0, opacity: 0 }}
+                              transition={{ duration: 0.24, ease: EASE_EDITORIAL }}
+                              className="overflow-hidden"
+                            >
+                              <div className="flex flex-col pb-4 pl-1">
+                                {group.children.map((item) => (
+                                  <Link
+                                    key={item.href}
+                                    href={item.href}
+                                    onClick={() => setMobileOpen(false)}
+                                    className="py-2.5 text-[15px] text-ink-muted hover:text-forest"
+                                  >
+                                    {item.label}
+                                  </Link>
+                                ))}
+                              </div>
+                            </motion.div>
                           )}
-                        />
-                      </button>
-                      <AnimatePresence initial={false}>
-                        {expanded && group.children && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: "auto", opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.24, ease: EASE_EDITORIAL }}
-                            className="overflow-hidden"
-                          >
-                            <div className="flex flex-col pb-4 pl-1">
-                              {group.children.map((item) => (
-                                <Link
-                                  key={item.href}
-                                  href={item.href}
-                                  onClick={() => setMobileOpen(false)}
-                                  className="py-2.5 text-[15px] text-ink-muted hover:text-forest"
-                                >
-                                  {item.label}
-                                </Link>
-                              ))}
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </div>
-                  );
-                })}
+                        </AnimatePresence>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
 
               <div className="mt-8 space-y-5 border-t border-rule pt-6">
@@ -409,7 +408,7 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
                     onClick={() => setMobileOpen(false)}
                     className="w-full"
                   >
-                    Apply Now
+                    {t.nav.applyNow}
                   </ButtonLink>
                   <ButtonLink
                     href="/login"
@@ -418,14 +417,14 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
                     onClick={() => setMobileOpen(false)}
                     className="w-full"
                   >
-                    Portals
+                    {t.nav.portals}
                   </ButtonLink>
                 </div>
                 <p
-                  lang="bn"
+                  lang={lang === "bn" ? "en" : "bn"}
                   className="font-bengali-serif text-sm text-ink-subtle"
                 >
-                  {SCHOOL.bengaliTagline}
+                  {t.brand.taglineEcho}
                 </p>
               </div>
             </Container>

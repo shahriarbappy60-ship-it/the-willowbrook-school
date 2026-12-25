@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Search, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import {
   CLASS_PROGRAMS,
   FACULTY,
@@ -21,25 +22,6 @@ interface SearchEntry {
   keywords: string;
 }
 
-const STATIC_PAGES: SearchEntry[] = [
-  { title: "About the School", subtitle: "Story, mission & vision", category: "Page", href: "/about", keywords: "history founded 2008 mission vision" },
-  { title: "Our Philosophy", subtitle: "Inquiry-led bilingual pedagogy", category: "Page", href: "/philosophy", keywords: "pedagogy inquiry bengali approach" },
-  { title: "Leadership", subtitle: "Principal's message & SLT", category: "Page", href: "/leadership", keywords: "principal nandita rahman head" },
-  { title: "Faculty & Teachers", subtitle: "Educator directory", category: "Page", href: "/faculty", keywords: "teachers staff educators" },
-  { title: "Academics Overview", subtitle: "Early Years to Grade 5", category: "Page", href: "/academics", keywords: "curriculum classes subjects" },
-  { title: "Admissions Overview", subtitle: "Process, documents & tuition", category: "Page", href: "/admissions", keywords: "fees tuition apply documents requirements" },
-  { title: "Apply Online", subtitle: "8-step admission wizard", category: "Admissions", href: "/admissions/apply", keywords: "application form enroll register" },
-  { title: "Check Application Status", subtitle: "Lookup by reference code", category: "Admissions", href: "/admissions/status", keywords: "status reference track application" },
-  { title: "Campus Life", subtitle: "Daily rhythm & pastoral care", category: "Page", href: "/campus-life", keywords: "hours schedule lunch dining care" },
-  { title: "Facilities", subtitle: "Courtyard, library & studios", category: "Page", href: "/facilities", keywords: "library garden atelier classroom" },
-  { title: "Student Activities", subtitle: "Choir, ceramics & clubs", category: "Page", href: "/activities", keywords: "clubs music art yoga athletics" },
-  { title: "Events Calendar", subtitle: "Open mornings & recitals", category: "Page", href: "/events", keywords: "calendar dates open morning ics" },
-  { title: "Photo Gallery", subtitle: "Editorial campus plates", category: "Page", href: "/gallery", keywords: "photos images pictures" },
-  { title: "Contact & Visit", subtitle: "Book a morning courtyard walk", category: "Page", href: "/contact", keywords: "address phone email visit tour map" },
-  { title: "FAQ", subtitle: "Answers for families", category: "Page", href: "/faq", keywords: "questions help hours age" },
-  { title: "Portals Sign In", subtitle: "Admin, Teacher & Parent access", category: "Portal", href: "/login", keywords: "login portal parent teacher admin" },
-];
-
 export function QuickSearch({
   open,
   onClose,
@@ -47,7 +29,30 @@ export function QuickSearch({
   open: boolean;
   onClose: () => void;
 }) {
+  const { t } = useLanguage();
   const [query, setQuery] = useState("");
+
+  const staticPages = useMemo<SearchEntry[]>(
+    () => [
+      { title: t.nav.children.aboutSchool.label, subtitle: t.nav.children.aboutSchool.desc, category: "Page", href: "/about", keywords: "history founded 2008 mission vision about" },
+      { title: t.nav.children.philosophy.label, subtitle: t.nav.children.philosophy.desc, category: "Page", href: "/philosophy", keywords: "pedagogy inquiry bengali approach philosophy" },
+      { title: t.nav.children.leadership.label, subtitle: t.nav.children.leadership.desc, category: "Page", href: "/leadership", keywords: "principal nandita rahman head leadership" },
+      { title: t.nav.children.faculty.label, subtitle: t.nav.children.faculty.desc, category: "Page", href: "/faculty", keywords: "teachers staff educators faculty" },
+      { title: t.nav.children.academicsOverview.label, subtitle: t.nav.children.academicsOverview.desc, category: "Page", href: "/academics", keywords: "curriculum classes subjects academics" },
+      { title: t.nav.children.admissionsOverview.label, subtitle: t.nav.children.admissionsOverview.desc, category: "Page", href: "/admissions", keywords: "fees tuition apply documents requirements admissions" },
+      { title: t.nav.children.applyOnline.label, subtitle: t.nav.children.applyOnline.desc, category: "Admissions", href: "/admissions/apply", keywords: "application form enroll register apply" },
+      { title: t.nav.children.appStatus.label, subtitle: t.nav.children.appStatus.desc, category: "Admissions", href: "/admissions/status", keywords: "status reference track application" },
+      { title: t.nav.children.campusLife.label, subtitle: t.nav.children.campusLife.desc, category: "Page", href: "/campus-life", keywords: "hours schedule lunch dining care campus" },
+      { title: t.nav.children.facilities.label, subtitle: t.nav.children.facilities.desc, category: "Page", href: "/facilities", keywords: "library garden atelier classroom facilities" },
+      { title: t.nav.children.activities.label, subtitle: t.nav.children.activities.desc, category: "Page", href: "/activities", keywords: "clubs music art yoga athletics activities" },
+      { title: t.nav.children.events.label, subtitle: t.nav.children.events.desc, category: "Page", href: "/events", keywords: "calendar dates open morning ics events" },
+      { title: t.nav.children.gallery.label, subtitle: t.nav.children.gallery.desc, category: "Page", href: "/gallery", keywords: "photos images pictures gallery" },
+      { title: t.nav.children.contact.label, subtitle: t.nav.children.contact.desc, category: "Page", href: "/contact", keywords: "address phone email visit tour map contact" },
+      { title: t.nav.children.faq.label, subtitle: t.nav.children.faq.desc, category: "Page", href: "/faq", keywords: "questions help hours age faq" },
+      { title: t.footer.portalLink, subtitle: "Admin, Teacher & Parent access", category: "Portal", href: "/login", keywords: "login portal parent teacher admin" },
+    ],
+    [t]
+  );
 
   const index = useMemo<SearchEntry[]>(() => {
     const classes = CLASS_PROGRAMS.map((c) => ({
@@ -85,12 +90,12 @@ export function QuickSearch({
       href: "/faq",
       keywords: q.answer,
     }));
-    return [...STATIC_PAGES, ...classes, ...news, ...events, ...faculty, ...faqs];
-  }, []);
+    return [...staticPages, ...classes, ...news, ...events, ...faculty, ...faqs];
+  }, [staticPages]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return STATIC_PAGES.slice(0, 8);
+    if (!q) return staticPages.slice(0, 8);
     return index
       .filter(
         (item) =>
@@ -100,7 +105,7 @@ export function QuickSearch({
           item.keywords.toLowerCase().includes(q)
       )
       .slice(0, 9);
-  }, [index, query]);
+  }, [index, query, staticPages]);
 
   useEffect(() => {
     if (!open) return;
@@ -153,7 +158,7 @@ export function QuickSearch({
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search classes, tuition, events, educators, FAQ..."
+                placeholder={t.search.placeholder}
                 className="w-full bg-transparent text-[15px] text-forest placeholder:text-ink-subtle/75 focus:outline-none"
               />
               <button
@@ -169,10 +174,7 @@ export function QuickSearch({
             <div className="max-h-[55vh] overflow-y-auto divide-y divide-rule/70">
               {results.length === 0 ? (
                 <p className="px-5 py-10 text-center text-sm text-ink-muted">
-                  No results found for &ldquo;{query}&rdquo;. Try searching{" "}
-                  <span className="font-medium text-forest">tuition</span>,{" "}
-                  <span className="font-medium text-forest">Grade 1</span>, or{" "}
-                  <span className="font-medium text-forest">open morning</span>.
+                  {t.search.emptyPrefix} &ldquo;{query}&rdquo;. {t.search.emptyHint}
                 </p>
               ) : (
                 results.map((item, idx) => (
@@ -202,8 +204,8 @@ export function QuickSearch({
             </div>
 
             <div className="flex items-center justify-between border-t border-rule bg-ivory px-5 py-2.5 text-[11px] text-ink-subtle">
-              <span>Quick jump across The Willowbrook School</span>
-              <span className="font-medium">ESC to close</span>
+              <span>{t.search.footerLeft}</span>
+              <span className="font-medium">{t.search.footerRight}</span>
             </div>
           </motion.div>
         </div>
