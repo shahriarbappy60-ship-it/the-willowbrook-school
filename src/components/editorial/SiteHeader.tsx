@@ -160,7 +160,7 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
 
           {/* Mobile language and menu controls */}
           <div className="flex items-center gap-1.5 lg:hidden">
-            <LanguageToggle tone="light" compact className="mr-0.5" />
+            <LanguageToggle tone="light" compact className="mr-0.5 [&_button]:min-h-11" />
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
