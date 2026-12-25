@@ -13,6 +13,7 @@ export default function AdmissionApplyPage() {
   return (
     <PublicShell>
       <PageHero
+        size="compact"
         eyebrow={`Apply · ${SCHOOL.activeSession}`}
         title="Admission Application"
         description="Complete each step calmly. Every application is carefully reviewed by our Admissions office before any decision."

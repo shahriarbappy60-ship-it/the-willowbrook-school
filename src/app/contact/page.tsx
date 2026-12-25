@@ -13,6 +13,7 @@ export default function ContactPage() {
   return (
     <PublicShell>
       <PageHero
+        size="compact"
         eyebrow="Contact"
         title="We would be glad to welcome you."
         description="Write to our admissions office or request an unhurried morning walk through the courtyard."

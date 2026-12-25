@@ -13,6 +13,7 @@ export default function FaqPage() {
   return (
     <PublicShell>
       <PageHero
+        size="compact"
         eyebrow="Frequently Asked Questions"
         title="Clear answers for families."
         description="Search or browse common enquiries across admissions, academics, and daily campus life."

@@ -13,6 +13,7 @@ export default function EventsPage() {
   return (
     <PublicShell>
       <PageHero
+        size="compact"
         eyebrow="Calendar · 2027"
         title="Gatherings across the term."
         description="Filter by category or export any event directly to your personal calendar (.ics)."

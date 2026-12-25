@@ -263,3 +263,23 @@
 .print-safe-break {
   break-inside: avoid;
 }
+
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  main {
+    padding-top: 0 !important;
+  }
+  section {
+    padding-top: 1.5rem !important;
+    padding-bottom: 1.5rem !important;
+    border-color: #d4d4d4 !important;
+  }
+}

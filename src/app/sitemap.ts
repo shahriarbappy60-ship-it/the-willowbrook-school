@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/academics",
     "/admissions",
     "/admissions/apply",
+    "/admissions/status",
     "/campus-life",
     "/facilities",
     "/activities",

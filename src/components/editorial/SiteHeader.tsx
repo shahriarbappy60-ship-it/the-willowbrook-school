@@ -4,9 +4,10 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronDown, Menu, X, ArrowUpRight } from "lucide-react";
+import { ChevronDown, Menu, Search, X, ArrowUpRight } from "lucide-react";
 import { WillowbrookWordmark } from "@/components/brand/WillowbrookMarks";
 import { ButtonLink, Container } from "@/components/ui";
+import { QuickSearch } from "@/components/editorial/QuickSearch";
 import { SCHOOL } from "@/data/school";
 import { cn } from "@/lib/cn";
 import { EASE_EDITORIAL } from "@/lib/motion";
@@ -53,7 +54,8 @@ const NAV_GROUPS: NavGroup[] = [
     href: "/admissions",
     children: [
       { label: "Admissions Overview", href: "/admissions", desc: "Process, sessions & requirements" },
-      { label: "Apply Online", href: "/admissions/apply", desc: "Multi-step application wizard" },
+      { label: "Apply Online", href: "/admissions/apply", desc: "8-step application wizard" },
+      { label: "Application Status", href: "/admissions/status", desc: "Lookup by reference code" },
       { label: "FAQ", href: "/faq", desc: "Common family questions" },
       { label: "Contact & Visit", href: "/contact", desc: "Arrange a morning walk" },
     ],
@@ -72,11 +74,23 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [openMenu, setOpenMenu] = useState<string | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileExpanded, setMobileExpanded] = useState<string | null>("About");
   const navRef = useRef<HTMLDivElement>(null);
+  const closeTimerRef = useRef<number | null>(null);
 
   const isOverlay = overlayHero && !scrolled && !mobileOpen && !openMenu;
+
+  const scheduleClose = () => {
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = window.setTimeout(() => setOpenMenu(null), 150);
+  };
+
+  const openGroup = (label: string) => {
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    setOpenMenu(label);
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 36);
@@ -86,22 +100,27 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
   }, []);
 
   useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (navRef.current && !navRef.current.contains(e.target as Node)) {
-        setOpenMenu(null);
+    const handleKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+        return;
       }
-    };
-    const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setOpenMenu(null);
         setMobileOpen(false);
       }
     };
+    const handleClickOutside = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenMenu(null);
+      }
+    };
     document.addEventListener("mousedown", handleClickOutside);
-    window.addEventListener("keydown", handleEscape);
+    window.addEventListener("keydown", handleKey);
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
-      window.removeEventListener("keydown", handleEscape);
+      window.removeEventListener("keydown", handleKey);
     };
   }, []);
 
@@ -117,13 +136,13 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
       <header
         ref={navRef}
         className={cn(
-          "fixed top-0 right-0 left-0 z-40 transition-colors duration-300",
+          "fixed top-0 right-0 left-0 z-40 transition-colors duration-300 no-print",
           isOverlay
-            ? "border-b border-ivory/15 bg-forest-deep/35 text-ivory"
+            ? "border-b border-ivory/15 bg-forest-deep/40 text-ivory"
             : "border-b border-rule bg-ivory/98 text-forest"
         )}
       >
-        <Container className="flex h-[74px] items-center justify-between gap-4 lg:h-[78px]">
+        <Container className="flex h-[72px] items-center justify-between gap-4 lg:h-[76px]">
           <Link
             href="/"
             onClick={() => {
@@ -144,10 +163,10 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
             />
           </Link>
 
-          {/* Desktop Navigation */}
+          {/* Desktop Navigation: Direct 1-click links + smooth flyout */}
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex lg:items-center lg:gap-7 xl:gap-9"
+            className="hidden lg:flex lg:items-center lg:gap-7 xl:gap-8"
           >
             {NAV_GROUPS.map((group) => {
               const isOpen = openMenu === group.label;
@@ -159,31 +178,45 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
                 <div
                   key={group.label}
                   className="relative"
-                  onMouseEnter={() => setOpenMenu(group.label)}
-                  onMouseLeave={() => setOpenMenu(null)}
+                  onMouseEnter={() => openGroup(group.label)}
+                  onMouseLeave={scheduleClose}
                 >
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenMenu(isOpen ? null : group.label)}
-                    className={cn(
-                      "inline-flex items-center gap-1 py-2 text-[13.5px] font-medium tracking-[0.01em] transition-colors cursor-pointer whitespace-nowrap",
-                      isOverlay
-                        ? "text-ivory/90 hover:text-ivory"
-                        : isActive
-                          ? "text-terracotta-text"
-                          : "text-forest/85 hover:text-forest"
-                    )}
-                  >
-                    <span>{group.label}</span>
-                    <ChevronDown
-                      aria-hidden="true"
+                  <div className="inline-flex items-center gap-0.5">
+                    <Link
+                      href={group.href}
+                      onClick={() => setOpenMenu(null)}
                       className={cn(
-                        "h-3.5 w-3.5 opacity-60 transition-transform duration-200",
-                        isOpen && "rotate-180"
+                        "py-2 text-[13.5px] font-medium tracking-[0.01em] transition-colors whitespace-nowrap",
+                        isOverlay
+                          ? "text-ivory/92 hover:text-ivory"
+                          : isActive
+                            ? "text-terracotta-text"
+                            : "text-forest/88 hover:text-forest"
                       )}
-                    />
-                  </button>
+                    >
+                      {group.label}
+                    </Link>
+                    <button
+                      type="button"
+                      aria-label={`Toggle ${group.label} menu`}
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenMenu(isOpen ? null : group.label)}
+                      className={cn(
+                        "p-1 transition-colors cursor-pointer",
+                        isOverlay
+                          ? "text-ivory/75 hover:text-ivory"
+                          : "text-forest/55 hover:text-forest"
+                      )}
+                    >
+                      <ChevronDown
+                        aria-hidden="true"
+                        className={cn(
+                          "h-3.5 w-3.5 transition-transform duration-200",
+                          isOpen && "rotate-180"
+                        )}
+                      />
+                    </button>
+                  </div>
 
                   <AnimatePresence>
                     {isOpen && group.children && (
@@ -191,7 +224,7 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: 4 }}
-                        transition={{ duration: 0.18, ease: EASE_EDITORIAL }}
+                        transition={{ duration: 0.16, ease: EASE_EDITORIAL }}
                         className="absolute top-full left-0 w-72 pt-2"
                       >
                         <div className="border border-rule bg-ivory-warm p-2 text-charcoal">
@@ -220,13 +253,27 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
           </nav>
 
           {/* Desktop Right Actions */}
-          <div className="hidden lg:flex lg:items-center lg:gap-5">
+          <div className="hidden lg:flex lg:items-center lg:gap-4">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Search site (Ctrl+K)"
+              className={cn(
+                "inline-flex h-9 items-center gap-2 rounded-[2px] border px-3 text-[12.5px] transition-colors cursor-pointer",
+                isOverlay
+                  ? "border-ivory/30 text-ivory/90 hover:border-ivory/70 hover:text-ivory"
+                  : "border-rule text-ink-muted hover:border-forest hover:text-forest"
+              )}
+            >
+              <Search className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden xl:inline">Search</span>
+            </button>
             <Link
               href="/login"
               className={cn(
                 "inline-flex items-center gap-1 text-[13px] font-medium tracking-[0.02em] transition-colors whitespace-nowrap",
                 isOverlay
-                  ? "text-ivory/85 hover:text-ivory"
+                  ? "text-ivory/88 hover:text-ivory"
                   : "text-ink-muted hover:text-forest"
               )}
             >
@@ -244,12 +291,25 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
 
           {/* Mobile Controls */}
           <div className="flex items-center gap-2 lg:hidden">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Search site"
+              className={cn(
+                "inline-flex h-10 w-10 items-center justify-center rounded-[2px] border transition-colors cursor-pointer",
+                isOverlay
+                  ? "border-ivory/35 text-ivory"
+                  : "border-rule-strong text-forest"
+              )}
+            >
+              <Search className="h-4 w-4" />
+            </button>
             <Link
               href="/admissions/apply"
               className={cn(
-                "inline-flex h-9 items-center border px-3 text-[12.5px] font-medium rounded-[2px] whitespace-nowrap",
+                "inline-flex h-10 items-center border px-3.5 text-[13px] font-medium rounded-[2px] whitespace-nowrap",
                 isOverlay
-                  ? "border-ivory/50 text-ivory"
+                  ? "border-ivory/55 text-ivory"
                   : "border-forest bg-forest text-ivory"
               )}
             >
@@ -261,7 +321,7 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
               className={cn(
-                "inline-flex h-9 w-9 items-center justify-center rounded-[2px] border transition-colors cursor-pointer",
+                "inline-flex h-10 w-10 items-center justify-center rounded-[2px] border transition-colors cursor-pointer",
                 isOverlay
                   ? "border-ivory/35 text-ivory"
                   : "border-rule-strong text-forest"
@@ -280,8 +340,8 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.28, ease: EASE_EDITORIAL }}
-            className="fixed inset-0 top-[74px] z-30 overflow-y-auto bg-ivory lg:hidden"
+            transition={{ duration: 0.26, ease: EASE_EDITORIAL }}
+            className="fixed inset-0 top-[72px] z-30 overflow-y-auto bg-ivory lg:hidden no-print"
             role="dialog"
             aria-modal="true"
             aria-label="Mobile navigation"
@@ -298,7 +358,7 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
                         onClick={() =>
                           setMobileExpanded(expanded ? null : group.label)
                         }
-                        className="flex w-full items-center justify-between py-4 text-left cursor-pointer"
+                        className="flex min-h-[56px] w-full items-center justify-between py-3 text-left cursor-pointer"
                       >
                         <span className="font-display text-2xl text-forest">
                           {group.label}
@@ -320,13 +380,13 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
                             transition={{ duration: 0.24, ease: EASE_EDITORIAL }}
                             className="overflow-hidden"
                           >
-                            <div className="flex flex-col gap-1 pb-5 pl-1">
+                            <div className="flex flex-col pb-4 pl-1">
                               {group.children.map((item) => (
                                 <Link
                                   key={item.href}
                                   href={item.href}
                                   onClick={() => setMobileOpen(false)}
-                                  className="py-2 text-[15px] text-ink-muted hover:text-forest"
+                                  className="py-2.5 text-[15px] text-ink-muted hover:text-forest"
                                 >
                                   {item.label}
                                 </Link>
@@ -372,6 +432,8 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <QuickSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
     </>
   );
 }

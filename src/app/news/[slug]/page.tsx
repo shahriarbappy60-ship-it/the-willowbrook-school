@@ -37,6 +37,7 @@ export default async function NewsArticlePage({
   return (
     <PublicShell>
       <PageHero
+        size="article"
         eyebrow={`${article.category} · ${article.displayDate}`}
         title={article.title}
         description={`${article.author} · ${article.readTime}`}
@@ -47,7 +48,7 @@ export default async function NewsArticlePage({
         ]}
       />
 
-      <article className="border-b border-rule py-14 lg:py-20">
+      <article className="border-b border-rule py-10 lg:py-16">
         <Container className="max-w-4xl">
           <div className="relative mb-12 aspect-[16/10] w-full bg-ivory-muted">
             <Image

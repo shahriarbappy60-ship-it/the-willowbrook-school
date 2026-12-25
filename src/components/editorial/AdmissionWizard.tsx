@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { ArrowLeft, ArrowRight, Check, FileUp, Info } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { ArrowLeft, ArrowRight, Check, FileUp, Info, RotateCcw } from "lucide-react";
 import {
   Button,
   ButtonLink,
@@ -19,15 +19,17 @@ import {
 import { CLASS_PROGRAMS, SCHOOL } from "@/data/school";
 import { cn } from "@/lib/cn";
 
+const STORAGE_KEY = "willowbrook_admission_draft_v1";
+
 const STEP_LABELS = [
   "Session",
   "Class",
   "Student",
   "Guardian",
-  "Previous School",
-  "Documents",
+  "History",
+  "Files",
   "Review",
-  "Confirmation",
+  "Done",
 ];
 
 interface DraftState {
@@ -71,68 +73,138 @@ const INITIAL_DRAFT: DraftState = {
 export function AdmissionWizard() {
   const { toast } = useToast();
   const [step, setStep] = useState(0);
+  const [maxReached, setMaxReached] = useState(0);
   const [draft, setDraft] = useState<DraftState>(INITIAL_DRAFT);
-  const [error, setError] = useState("");
+  const [hydrated, setHydrated] = useState(false);
+  const [savedAt, setSavedAt] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [reference, setReference] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const persistDraft = (nextDraft: DraftState, nextStep: number) => {
+    try {
+      window.localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ draft: nextDraft, step: nextStep })
+      );
+      setSavedAt(
+        new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      );
+    } catch {
+      // Ignore storage quota issues
+    }
+  };
+
+  // Restore saved draft from localStorage after hydration safely
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as { draft?: DraftState; step?: number };
+          if (parsed.draft) setDraft({ ...INITIAL_DRAFT, ...parsed.draft });
+          if (typeof parsed.step === "number" && parsed.step < 7) {
+            setStep(parsed.step);
+            setMaxReached(parsed.step);
+          }
+          setSavedAt("restored");
+        }
+      } catch {
+        // Ignore malformed storage entries
+      } finally {
+        setHydrated(true);
+      }
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, []);
 
   const selectedClass =
     CLASS_PROGRAMS.find((c) => c.slug === draft.classSlug) ?? CLASS_PROGRAMS[0];
 
   const update = <K extends keyof DraftState>(key: K, val: DraftState[K]) => {
-    setDraft((prev) => ({ ...prev, [key]: val }));
-    if (error) setError("");
+    const nextDraft = { ...draft, [key]: val };
+    setDraft(nextDraft);
+    if (hydrated && step < 7) persistDraft(nextDraft, step);
+    if (fieldErrors[key]) {
+      setFieldErrors((prev) => {
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      });
+    }
   };
 
-  const validateStep = () => {
-    if (step === 2 && (!draft.studentName.trim() || !draft.dateOfBirth)) {
-      setError("Please enter the student's full name and date of birth.");
-      return false;
+  const clearDraft = () => {
+    setDraft(INITIAL_DRAFT);
+    setStep(0);
+    setMaxReached(0);
+    setFieldErrors({});
+    setSavedAt(null);
+    try {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // noop
     }
-    if (
-      step === 3 &&
-      (!draft.guardianName.trim() ||
-        !draft.guardianEmail.includes("@") ||
-        !draft.guardianPhone.trim())
-    ) {
-      setError("Please enter guardian name, valid email address, and phone number.");
-      return false;
-    }
-    if (step === 6 && !draft.declaration) {
-      setError("Please confirm the fictional demo declaration before submitting.");
-      return false;
-    }
-    setError("");
-    return true;
+    toast({ tone: "info", title: "Draft cleared", description: "Started a fresh application." });
   };
 
-  const next = () => {
+  const validateStep = (targetStep = step) => {
+    const errs: Record<string, string> = {};
+    if (targetStep === 2) {
+      if (!draft.studentName.trim()) errs.studentName = "Enter the child's full name.";
+      if (!draft.dateOfBirth) errs.dateOfBirth = "Select date of birth.";
+    }
+    if (targetStep === 3) {
+      if (!draft.guardianName.trim()) errs.guardianName = "Enter guardian's full name.";
+      if (!draft.guardianEmail.includes("@")) errs.guardianEmail = "Enter a valid email address.";
+      if (draft.guardianPhone.trim().length < 7) errs.guardianPhone = "Enter a valid contact phone number.";
+    }
+    if (targetStep === 6 && !draft.declaration) {
+      errs.declaration = "Please confirm the declaration before submitting.";
+    }
+    setFieldErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  const goNext = () => {
     if (!validateStep()) return;
-    setStep((s) => Math.min(s + 1, 7));
+    const nextStep = Math.min(step + 1, 7);
+    setStep(nextStep);
+    setMaxReached((m) => Math.max(m, nextStep));
+    if (hydrated && nextStep < 7) persistDraft(draft, nextStep);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const prev = () => {
-    setError("");
+  const goPrev = () => {
+    setFieldErrors({});
     setStep((s) => Math.max(s - 1, 0));
   };
 
+  const jumpTo = (target: number) => {
+    if (step === 7 || target > maxReached) return;
+    setFieldErrors({});
+    setStep(target);
+  };
+
   const submit = async () => {
-    if (!validateStep()) return;
+    if (!validateStep(6)) return;
     setSubmitting(true);
     try {
-      // Connects to real DB/storage endpoint in Phase 8.
-      // For Phase 4 preview, simulate validated receipt honestly.
-      await new Promise((r) => setTimeout(r, 450));
+      await new Promise((r) => setTimeout(r, 400));
       const code = `WBS-${draft.session.slice(0, 4)}-${String(
         Math.floor(1000 + Math.random() * 8999)
       )}`;
       setReference(code);
       setStep(7);
+      try {
+        window.localStorage.removeItem(STORAGE_KEY);
+      } catch {
+        // noop
+      }
       toast({
         tone: "success",
         title: "Application preview recorded",
-        description: `Reference ${code} generated (demo preview mode).`,
+        description: `Reference ${code} generated (demo mode).`,
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
     } finally {
@@ -144,14 +216,14 @@ export function AdmissionWizard() {
     if (!file) return;
     const allowed = ["application/pdf", "image/jpeg", "image/png"];
     if (!allowed.includes(file.type)) {
-      setError("Only PDF, JPG, or PNG files are accepted.");
+      setFieldErrors({ docs: "Only PDF, JPG, or PNG files are accepted." });
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setError("Each document must be under 5 MB.");
+      setFieldErrors({ docs: "Each document must be under 5 MB." });
       return;
     }
-    setError("");
+    setFieldErrors({});
     setDraft((prev) => ({
       ...prev,
       docs: { ...prev.docs, [key]: `${file.name} (${Math.round(file.size / 1024)} KB)` },
@@ -159,48 +231,91 @@ export function AdmissionWizard() {
   };
 
   return (
-    <section className="py-14 lg:py-20">
+    <section className="py-10 lg:py-16">
       <Container className="max-w-4xl">
-        {/* Progress Stepper */}
+        {/* Desktop Clickable Single-Line Stepper */}
         <ol
           aria-label="Application progress"
-          className="mb-10 grid grid-cols-4 gap-2 sm:grid-cols-8"
+          className="mb-8 hidden grid-cols-8 gap-2 sm:grid"
         >
           {STEP_LABELS.map((label, idx) => {
             const done = idx < step || step === 7;
             const current = idx === step && step !== 7;
+            const canJump = step !== 7 && idx <= maxReached;
             return (
-              <li key={label} className="flex flex-col gap-1.5">
-                <div
+              <li key={label}>
+                <button
+                  type="button"
+                  disabled={!canJump}
+                  onClick={() => jumpTo(idx)}
                   className={cn(
-                    "h-1 w-full transition-colors",
-                    done ? "bg-forest" : current ? "bg-terracotta" : "bg-rule"
-                  )}
-                />
-                <span
-                  className={cn(
-                    "text-[10.5px] font-medium tracking-[0.06em] uppercase",
-                    current ? "text-forest" : done ? "text-ink-muted" : "text-ink-subtle"
+                    "flex w-full flex-col gap-1.5 text-left transition-opacity",
+                    canJump ? "cursor-pointer" : "cursor-default opacity-65"
                   )}
                 >
-                  {idx + 1}. {label}
-                </span>
+                  <span
+                    className={cn(
+                      "block h-1 w-full transition-colors",
+                      done ? "bg-forest" : current ? "bg-terracotta" : "bg-rule"
+                    )}
+                  />
+                  <span
+                    className={cn(
+                      "truncate text-[10.5px] font-medium tracking-[0.06em] uppercase",
+                      current ? "text-forest" : done ? "text-ink-muted" : "text-ink-subtle"
+                    )}
+                  >
+                    {idx + 1}. {label}
+                  </span>
+                </button>
               </li>
             );
           })}
         </ol>
 
-        <div className="mb-6 flex items-start gap-3 border border-rule bg-sage-soft px-4 py-3 text-xs leading-relaxed text-forest">
-          <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <p>
-            <strong>Demo Workflow Preview:</strong> This interactive 8-step
-            wizard connects to persistent database storage and private file
-            uploads in <strong>Phase 8</strong>. Submitting here does not
-            automatically mean admission approval.
-          </p>
+        {/* Mobile Compact Progress Bar */}
+        <div className="mb-6 sm:hidden">
+          <div className="mb-2 flex items-center justify-between text-xs">
+            <span className="font-medium text-forest">
+              Step {Math.min(step + 1, 8)} of 8 · {STEP_LABELS[step]}
+            </span>
+            <span className="tabular-nums text-ink-subtle">
+              {Math.round(((step + 1) / 8) * 100)}%
+            </span>
+          </div>
+          <div className="h-1 w-full bg-rule">
+            <div
+              className="h-full bg-forest transition-all duration-300"
+              style={{ width: `${((step + 1) / 8) * 100}%` }}
+            />
+          </div>
         </div>
 
-        <div className="border border-rule bg-ivory-warm p-6 sm:p-10">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border border-rule bg-sage-soft px-4 py-2.5 text-xs text-forest">
+          <p className="flex items-center gap-2">
+            <Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>
+              Demo preview (DB/uploads connect in <strong>Phase 8</strong>).
+              {savedAt && step < 7 && (
+                <span className="ml-1.5 text-forest/75">
+                  · Draft saved {savedAt}
+                </span>
+              )}
+            </span>
+          </p>
+          {step < 7 && (
+            <button
+              type="button"
+              onClick={clearDraft}
+              className="inline-flex items-center gap-1 font-medium text-forest underline-offset-4 hover:underline cursor-pointer"
+            >
+              <RotateCcw className="h-3 w-3" aria-hidden="true" />
+              Clear draft
+            </button>
+          )}
+        </div>
+
+        <div className="border border-rule bg-ivory-warm p-6 sm:p-9">
           {step === 0 && (
             <div className="space-y-6">
               <Eyebrow tone="accent">Step 1 · Academic Session</Eyebrow>
@@ -267,18 +382,32 @@ export function AdmissionWizard() {
               <Eyebrow tone="accent">Step 3 · Student Information</Eyebrow>
               <h2 className="type-h2 text-forest">About the prospective learner</h2>
               <div className="grid gap-5 sm:grid-cols-2">
-                <FormField label="Child's Full Name" htmlFor="st-name" required>
+                <FormField
+                  label="Child's Full Name"
+                  htmlFor="st-name"
+                  required
+                  error={fieldErrors.studentName}
+                >
                   <Input
                     id="st-name"
+                    autoComplete="name"
+                    aria-invalid={Boolean(fieldErrors.studentName)}
                     value={draft.studentName}
                     onChange={(e) => update("studentName", e.target.value)}
                     placeholder="Aarav Rahman"
                   />
                 </FormField>
-                <FormField label="Date of Birth" htmlFor="st-dob" required>
+                <FormField
+                  label="Date of Birth"
+                  htmlFor="st-dob"
+                  required
+                  error={fieldErrors.dateOfBirth}
+                >
                   <Input
                     id="st-dob"
                     type="date"
+                    autoComplete="bday"
+                    aria-invalid={Boolean(fieldErrors.dateOfBirth)}
                     value={draft.dateOfBirth}
                     onChange={(e) => update("dateOfBirth", e.target.value)}
                   />
@@ -307,6 +436,7 @@ export function AdmissionWizard() {
                 <Textarea
                   id="st-addr"
                   rows={2}
+                  autoComplete="street-address"
                   value={draft.homeAddress}
                   onChange={(e) => update("homeAddress", e.target.value)}
                   placeholder="Street, neighborhood, city (use fictional details)"
@@ -320,9 +450,16 @@ export function AdmissionWizard() {
               <Eyebrow tone="accent">Step 4 · Guardian Information</Eyebrow>
               <h2 className="type-h2 text-forest">Primary parent or guardian</h2>
               <div className="grid gap-5 sm:grid-cols-2">
-                <FormField label="Guardian Full Name" htmlFor="gd-name" required>
+                <FormField
+                  label="Guardian Full Name"
+                  htmlFor="gd-name"
+                  required
+                  error={fieldErrors.guardianName}
+                >
                   <Input
                     id="gd-name"
+                    autoComplete="name"
+                    aria-invalid={Boolean(fieldErrors.guardianName)}
                     value={draft.guardianName}
                     onChange={(e) => update("guardianName", e.target.value)}
                     placeholder="Nadia Rahman"
@@ -339,19 +476,35 @@ export function AdmissionWizard() {
                     <option>Legal Guardian</option>
                   </Select>
                 </FormField>
-                <FormField label="Email Address" htmlFor="gd-email" required>
+                <FormField
+                  label="Email Address"
+                  htmlFor="gd-email"
+                  required
+                  error={fieldErrors.guardianEmail}
+                >
                   <Input
                     id="gd-email"
                     type="email"
+                    autoComplete="email"
+                    inputMode="email"
+                    aria-invalid={Boolean(fieldErrors.guardianEmail)}
                     value={draft.guardianEmail}
                     onChange={(e) => update("guardianEmail", e.target.value)}
                     placeholder="parent@example.com"
                   />
                 </FormField>
-                <FormField label="Phone Number" htmlFor="gd-phone" required>
+                <FormField
+                  label="Phone Number"
+                  htmlFor="gd-phone"
+                  required
+                  error={fieldErrors.guardianPhone}
+                >
                   <Input
                     id="gd-phone"
                     type="tel"
+                    autoComplete="tel"
+                    inputMode="tel"
+                    aria-invalid={Boolean(fieldErrors.guardianPhone)}
                     value={draft.guardianPhone}
                     onChange={(e) => update("guardianPhone", e.target.value)}
                     placeholder="+880 1700 000000"
@@ -389,7 +542,7 @@ export function AdmissionWizard() {
                   rows={3}
                   value={draft.learningNotes}
                   onChange={(e) => update("learningNotes", e.target.value)}
-                  placeholder="Share any books, hobbies, languages, or care notes you'd like our educators to know."
+                  placeholder="Share books, hobbies, languages, or care notes you'd like our educators to know."
                 />
               </FormField>
             </div>
@@ -397,11 +550,11 @@ export function AdmissionWizard() {
 
           {step === 5 && (
             <div className="space-y-5">
-              <Eyebrow tone="accent">Step 6 · Document Upload</Eyebrow>
-              <h2 className="type-h2 text-forest">Supporting records</h2>
+              <Eyebrow tone="accent">Step 6 · Supporting Documents</Eyebrow>
+              <h2 className="type-h2 text-forest">Attach supporting records</h2>
               <p className="text-sm text-ink-muted">
-                PDF, JPG, or PNG · maximum 5 MB per file. Files are validated by
-                type and size (server-side magic-byte storage activates in Phase 8).
+                PDF, JPG, or PNG · max 5 MB each. File signatures and secure
+                private storage activate in Phase 8.
               </p>
               <div className="divide-y divide-rule border-t border-b border-rule">
                 {[
@@ -420,7 +573,7 @@ export function AdmissionWizard() {
                         {draft.docs[doc.key] ?? "No file selected"}
                       </p>
                     </div>
-                    <span className="inline-flex items-center gap-2 border border-rule-strong px-3.5 py-2 text-xs font-medium text-forest hover:border-forest">
+                    <span className="inline-flex min-h-[40px] items-center gap-2 border border-rule-strong px-3.5 py-2 text-xs font-medium text-forest hover:border-forest">
                       <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
                       Choose File
                       <input
@@ -435,6 +588,11 @@ export function AdmissionWizard() {
                   </label>
                 ))}
               </div>
+              {fieldErrors.docs && (
+                <p role="alert" className="text-sm font-medium text-status-danger">
+                  {fieldErrors.docs}
+                </p>
+              )}
             </div>
           )}
 
@@ -469,11 +627,18 @@ export function AdmissionWizard() {
                   </dd>
                 </div>
               </dl>
-              <Checkbox
-                checked={draft.declaration}
-                onChange={(e) => update("declaration", e.target.checked)}
-                label="I understand this is a fictional portfolio demo and that submission does not guarantee admission approval."
-              />
+              <div className="space-y-2">
+                <Checkbox
+                  checked={draft.declaration}
+                  onChange={(e) => update("declaration", e.target.checked)}
+                  label="I understand this is a fictional portfolio demo and that submission does not guarantee admission approval."
+                />
+                {fieldErrors.declaration && (
+                  <p role="alert" className="text-sm font-medium text-status-danger">
+                    {fieldErrors.declaration}
+                  </p>
+                )}
+              </div>
             </div>
           )}
 
@@ -494,8 +659,8 @@ export function AdmissionWizard() {
                 not automatically approve admission.
               </p>
               <div className="pt-4 flex flex-wrap justify-center gap-3">
-                <ButtonLink href="/admissions" variant="secondary">
-                  Back to Admissions
+                <ButtonLink href="/admissions/status" variant="secondary">
+                  Check Status Page
                 </ButtonLink>
                 <ButtonLink href="/" variant="primary">
                   Return Home
@@ -504,38 +669,21 @@ export function AdmissionWizard() {
             </div>
           )}
 
-          {error && (
-            <p
-              role="alert"
-              className="mt-5 border-l-2 border-status-danger bg-status-danger-bg px-4 py-2.5 text-sm text-status-danger"
-            >
-              {error}
-            </p>
-          )}
-
           {step < 7 && (
             <>
               <HairlineRule className="my-8" />
               <div className="flex flex-wrap items-center justify-between gap-4">
-                <Button
-                  variant="secondary"
-                  onClick={prev}
-                  disabled={step === 0}
-                >
+                <Button variant="secondary" onClick={goPrev} disabled={step === 0}>
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                   Back
                 </Button>
                 {step < 6 ? (
-                  <Button variant="primary" onClick={next}>
+                  <Button variant="primary" onClick={goNext}>
                     Continue
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Button>
                 ) : (
-                  <Button
-                    variant="primary"
-                    loading={submitting}
-                    onClick={submit}
-                  >
+                  <Button variant="primary" loading={submitting} onClick={submit}>
                     Submit Application
                   </Button>
                 )}
