@@ -3,23 +3,34 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  FileSearch,
+  HelpCircle,
+  Phone,
+} from "lucide-react";
 import { motion } from "motion/react";
 import { ButtonLink, Container, Dialog, Eyebrow } from "@/components/ui";
 import { SiteHeader } from "@/components/editorial/SiteHeader";
 import { SiteFooter } from "@/components/editorial/SiteFooter";
 import { Reveal } from "@/components/editorial/Reveal";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
-import { GALLERY_ITEMS, NEWS_ARTICLES, SCHOOL_EVENTS } from "@/data/school";
+import { GALLERY_ITEMS, NEWS_ARTICLES, SCHOOL, SCHOOL_EVENTS } from "@/data/school";
 import { cn } from "@/lib/cn";
 import { EASE_EDITORIAL } from "@/lib/motion";
 
-const HOME_GALLERY = [GALLERY_ITEMS[0], GALLERY_ITEMS[1], GALLERY_ITEMS[5]];
+// Three distinct campus spaces (avoids repeating the hero courtyard or principal portrait)
+const HOME_GALLERY = [GALLERY_ITEMS[2], GALLERY_ITEMS[1], GALLERY_ITEMS[3]];
 
 export function HomeExperience() {
   const { lang, t } = useLanguage();
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const activePlate = lightboxIdx !== null ? HOME_GALLERY[lightboxIdx] : null;
+  const telHref = `tel:${SCHOOL.contact.phone.replace(/\s+/g, "")}`;
 
   useEffect(() => {
     if (lightboxIdx === null) return;
@@ -42,7 +53,7 @@ export function HomeExperience() {
 
       <main id="main-content">
         {/* 1. ART-DIRECTED HERO — Split editorial on mobile/tablet, full-bleed on desktop */}
-        <section className="relative pt-[68px] lg:pt-0 lg:flex lg:min-h-[86vh] lg:w-full lg:items-end lg:overflow-hidden lg:bg-forest-deep">
+        <section className="relative pt-[68px] lg:pt-0 lg:flex lg:min-h-[82vh] lg:w-full lg:items-end lg:overflow-hidden lg:bg-forest-deep">
           {/* Unobstructed Courtyard Photo on Mobile/Tablet; Full-bleed Backdrop on Desktop */}
           <div className="relative h-[44svh] min-h-[280px] max-h-[430px] w-full overflow-hidden bg-forest-deep lg:static lg:h-auto lg:min-h-0 lg:max-h-none">
             <Image
@@ -55,12 +66,12 @@ export function HomeExperience() {
             />
             <div
               aria-hidden="true"
-              className="hidden lg:block lg:absolute lg:inset-0 lg:bg-gradient-to-t lg:from-forest-deep/88 lg:via-forest-deep/38 lg:to-forest-deep/25"
+              className="hidden lg:block lg:absolute lg:inset-0 lg:bg-gradient-to-t lg:from-forest-deep/90 lg:via-forest-deep/42 lg:to-forest-deep/35"
             />
           </div>
 
           {/* Calm Ivory Plinth on Mobile/Tablet; Editorial Overlay on Desktop */}
-          <div className="border-b border-rule bg-ivory py-9 sm:py-12 lg:relative lg:z-10 lg:w-full lg:border-b-0 lg:bg-transparent lg:pb-20 lg:pt-32">
+          <div className="border-b border-rule bg-ivory py-9 sm:py-12 lg:relative lg:z-10 lg:w-full lg:border-b-0 lg:bg-transparent lg:pb-18 lg:pt-32">
             <Container>
               <div className="max-w-3xl">
                 <motion.p
@@ -98,7 +109,7 @@ export function HomeExperience() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.45, delay: 0.1, ease: EASE_EDITORIAL }}
                   className={cn(
-                    "mt-4 max-w-lg text-[15.5px] leading-relaxed text-ink-muted sm:text-[16.5px] lg:mt-5 lg:max-w-xl lg:text-lg lg:text-ivory/88",
+                    "mt-4 max-w-lg text-[15.5px] leading-relaxed text-ink-muted sm:text-[16.5px] lg:mt-5 lg:max-w-xl lg:text-lg lg:text-ivory/90",
                     lang === "bn" && "leading-[1.72]"
                   )}
                 >
@@ -128,6 +139,75 @@ export function HomeExperience() {
               </div>
             </Container>
           </div>
+        </section>
+
+        {/* 1b. QUICK ESSENTIALS STRIP — instant access to Hours, Phone, Status & FAQ */}
+        <section
+          aria-label="Quick information"
+          className="border-b border-rule bg-ivory-warm"
+        >
+          <Container>
+            <div className="grid divide-y divide-rule sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+              <div className="flex items-center gap-3.5 py-5 sm:pr-6 lg:px-6 lg:first:pl-0">
+                <Clock className="h-4 w-4 shrink-0 text-terracotta-text" aria-hidden="true" />
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                    {t.home.quickBar.hoursLabel}
+                  </p>
+                  <p className="mt-0.5 text-[14px] font-medium text-forest">
+                    {t.home.quickBar.hoursValue}
+                  </p>
+                </div>
+              </div>
+
+              <a
+                href={telHref}
+                className="group flex items-center gap-3.5 py-5 transition-colors hover:text-terracotta-text sm:pl-6 lg:px-6"
+              >
+                <Phone className="h-4 w-4 shrink-0 text-terracotta-text" aria-hidden="true" />
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                    {t.home.quickBar.callLabel}
+                  </p>
+                  <p className="mt-0.5 text-[14px] font-medium tabular-nums text-forest group-hover:text-terracotta-text">
+                    {SCHOOL.contact.phone}
+                  </p>
+                </div>
+              </a>
+
+              <Link
+                href="/admissions/status"
+                className="group flex items-center gap-3.5 py-5 transition-colors sm:border-t sm:border-rule sm:pr-6 lg:border-t-0 lg:px-6"
+              >
+                <FileSearch className="h-4 w-4 shrink-0 text-terracotta-text" aria-hidden="true" />
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                    {t.home.quickBar.statusLabel}
+                  </p>
+                  <p className="mt-0.5 flex items-center gap-1.5 text-[14px] font-medium text-forest group-hover:text-terracotta-text">
+                    <span className="truncate">{t.home.quickBar.statusValue}</span>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 opacity-60 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  </p>
+                </div>
+              </Link>
+
+              <Link
+                href="/faq"
+                className="group flex items-center gap-3.5 py-5 transition-colors sm:border-t sm:border-rule sm:pl-6 lg:border-t-0 lg:px-6 lg:last:pr-0"
+              >
+                <HelpCircle className="h-4 w-4 shrink-0 text-terracotta-text" aria-hidden="true" />
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">
+                    {t.home.quickBar.faqLabel}
+                  </p>
+                  <p className="mt-0.5 flex items-center gap-1.5 text-[14px] font-medium text-forest group-hover:text-terracotta-text">
+                    <span className="truncate">{t.home.quickBar.faqValue}</span>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0 opacity-60 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                  </p>
+                </div>
+              </Link>
+            </div>
+          </Container>
         </section>
 
         {/* 2. QUIET INTRODUCTION & 3 ESSENTIAL NUMBERS */}
@@ -190,7 +270,7 @@ export function HomeExperience() {
                     </h3>
                     <p className="mt-1 text-xs text-ink-subtle">{stage.classes}</p>
                   </div>
-                  <p className="text-[15px] leading-relaxed text-ink-muted md:col-span-5">
+                  <p className="text-[15.5px] leading-relaxed text-ink-muted md:col-span-5">
                     {stage.desc}
                   </p>
                   <div className="md:col-span-1 md:flex md:justify-end">
@@ -244,7 +324,7 @@ export function HomeExperience() {
           </Container>
         </section>
 
-        {/* 5. THREE QUIET PLATES (Campus & Gallery) */}
+        {/* 5. THREE DISTINCT CAMPUS SPACES (Garden, Library, Art Atelier) */}
         <section className="border-b border-rule bg-sage-soft py-20 lg:py-24">
           <Container>
             <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
@@ -258,37 +338,48 @@ export function HomeExperience() {
               </Link>
             </div>
 
-            <div className="grid gap-5 md:grid-cols-12">
-              {HOME_GALLERY.map((item, idx) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setLightboxIdx(idx)}
-                  aria-label={`View photo: ${item.title}`}
-                  className={cn(
-                    "group relative overflow-hidden bg-ivory-muted cursor-pointer",
-                    idx === 0 && "aspect-[16/10] md:col-span-6",
-                    idx === 1 && "aspect-[3/4] md:col-span-3",
-                    idx === 2 && "aspect-[3/4] md:col-span-3"
-                  )}
-                >
-                  <Image
-                    src={item.image}
-                    alt={item.imageAlt}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 45vw"
+            <div className="grid gap-6 md:grid-cols-12">
+              {HOME_GALLERY.map((item, idx) => {
+                const label =
+                  t.home.galleryCaptions[
+                    item.id as keyof typeof t.home.galleryCaptions
+                  ] ?? item.title;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setLightboxIdx(idx)}
+                    aria-label={`View photo: ${label}`}
                     className={cn(
-                      "object-cover transition-transform duration-700 group-hover:scale-[1.03]",
-                      idx === 2 && "object-top"
+                      "group flex flex-col text-left cursor-pointer",
+                      idx === 0 ? "md:col-span-6" : "md:col-span-3"
                     )}
-                  />
-                </button>
-              ))}
+                  >
+                    <div
+                      className={cn(
+                        "relative w-full overflow-hidden bg-ivory-muted",
+                        idx === 0 ? "aspect-[16/10]" : "aspect-[3/4]"
+                      )}
+                    >
+                      <Image
+                        src={item.image}
+                        alt={item.imageAlt}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 45vw"
+                        className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                      />
+                    </div>
+                    <span className="mt-3 text-sm font-medium text-forest transition-colors group-hover:text-terracotta-text">
+                      {label}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </Container>
         </section>
 
-        {/* 6. NEWS & UPCOMING DATES */}
+        {/* 6. NEWS & UPCOMING DATES (localized in EN & বাংলা) */}
         <section className="border-b border-rule py-20 lg:py-24">
           <Container>
             <div className="grid gap-14 lg:grid-cols-12">
@@ -300,18 +391,26 @@ export function HomeExperience() {
                   </Link>
                 </div>
                 <div className="divide-y divide-rule">
-                  {NEWS_ARTICLES.slice(0, 3).map((article) => (
-                    <Link
-                      key={article.slug}
-                      href={`/news/${article.slug}`}
-                      className="group block py-5 first:pt-0"
-                    >
-                      <p className="text-xs text-ink-subtle">{article.displayDate}</p>
-                      <h3 className="font-display mt-1 text-2xl leading-snug text-forest transition-colors group-hover:text-terracotta-text">
-                        {article.title}
-                      </h3>
-                    </Link>
-                  ))}
+                  {NEWS_ARTICLES.slice(0, 3).map((article) => {
+                    const localized =
+                      t.home.newsItems[
+                        article.slug as keyof typeof t.home.newsItems
+                      ];
+                    return (
+                      <Link
+                        key={article.slug}
+                        href={`/news/${article.slug}`}
+                        className="group block py-5 first:pt-0"
+                      >
+                        <p className="text-xs text-ink-subtle">
+                          {localized?.date ?? article.displayDate}
+                        </p>
+                        <h3 className="font-display mt-1 text-2xl leading-snug text-forest transition-colors group-hover:text-terracotta-text">
+                          {localized?.title ?? article.title}
+                        </h3>
+                      </Link>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -323,23 +422,29 @@ export function HomeExperience() {
                   </Link>
                 </div>
                 <div className="divide-y divide-rule">
-                  {SCHOOL_EVENTS.slice(0, 3).map((evt) => (
-                    <Link
-                      key={evt.id}
-                      href="/events"
-                      className="group flex items-baseline gap-5 py-5 first:pt-0"
-                    >
-                      <span className="w-14 shrink-0 font-display text-2xl tabular-nums text-terracotta-text">
-                        {evt.day}{" "}
-                        <span className="font-sans text-[10px] font-semibold tracking-[0.14em] uppercase">
-                          {evt.month}
+                  {SCHOOL_EVENTS.slice(0, 3).map((evt) => {
+                    const localized =
+                      t.home.eventItems[
+                        evt.id as keyof typeof t.home.eventItems
+                      ];
+                    return (
+                      <Link
+                        key={evt.id}
+                        href="/events"
+                        className="group flex items-baseline gap-5 py-5 first:pt-0"
+                      >
+                        <span className="w-16 shrink-0 font-display text-2xl tabular-nums text-terracotta-text">
+                          {localized?.day ?? evt.day}{" "}
+                          <span className="font-sans text-[10px] font-semibold tracking-[0.12em] uppercase">
+                            {localized?.month ?? evt.month}
+                          </span>
                         </span>
-                      </span>
-                      <span className="font-display text-xl leading-snug text-forest transition-colors group-hover:text-terracotta-text">
-                        {evt.title}
-                      </span>
-                    </Link>
-                  ))}
+                        <span className="font-display text-xl leading-snug text-forest transition-colors group-hover:text-terracotta-text">
+                          {localized?.title ?? evt.title}
+                        </span>
+                      </Link>
+                    );
+                  })}
                 </div>
               </div>
             </div>

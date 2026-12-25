@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ArrowUp } from "lucide-react";
 import { WillowbrookWordmark } from "@/components/brand/WillowbrookMarks";
 import { Container } from "@/components/ui";
 import { LanguageToggle } from "@/components/editorial/LanguageToggle";
@@ -44,23 +45,33 @@ export function SiteFooter() {
     },
   ];
 
+  const telHref = `tel:${SCHOOL.contact.phone.replace(/\s+/g, "")}`;
+
   return (
     <footer className="bg-forest-deep text-ivory no-print">
       <Container className="py-16 lg:py-20">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="space-y-5 lg:col-span-5 lg:pr-10">
             <WillowbrookWordmark tone="light" compact />
-            <p className="max-w-xs text-sm leading-relaxed text-sage/80">
+            <p className="max-w-xs text-sm leading-relaxed text-sage/82">
               {t.brand.tagline}
             </p>
-            <address className="not-italic space-y-1 text-sm text-sage/70">
+            <address className="not-italic space-y-1.5 text-sm text-sage/75">
               <p>{t.brand.addressLine1}</p>
               <p>{t.brand.addressLine2}</p>
-              <p className="pt-1 tabular-nums text-sage/80">{SCHOOL.contact.phone}</p>
+              <p className="text-sage/70">{t.brand.hours}</p>
+              <p className="pt-1.5">
+                <a
+                  href={telHref}
+                  className="tabular-nums text-sage/85 underline-offset-4 hover:text-ivory hover:underline transition-colors"
+                >
+                  {SCHOOL.contact.phone}
+                </a>
+              </p>
               <p>
                 <a
                   href={`mailto:${SCHOOL.contact.admissionsEmail}`}
-                  className="hover:text-ivory transition-colors"
+                  className="underline-offset-4 hover:text-ivory hover:underline transition-colors"
                 >
                   {SCHOOL.contact.admissionsEmail}
                 </a>
@@ -74,13 +85,13 @@ export function SiteFooter() {
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
             {columns.map((col) => (
               <div key={col.heading}>
-                <p className="type-eyebrow mb-4 text-sage/65">{col.heading}</p>
+                <p className="type-eyebrow mb-4 text-sage/70">{col.heading}</p>
                 <ul className="space-y-2.5">
                   {col.links.map((link) => (
                     <li key={link.href}>
                       <Link
                         href={link.href}
-                        className="text-[13.5px] text-sage/80 transition-colors hover:text-ivory"
+                        className="inline-block py-0.5 text-[14px] text-sage/82 transition-colors hover:text-ivory"
                       >
                         {link.label}
                       </Link>
@@ -92,9 +103,9 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col gap-3 border-t border-rule-dark pt-7 text-xs text-sage/65 sm:flex-row sm:items-center sm:justify-between">
-          <p>{t.brand.disclaimer}</p>
-          <div className="flex shrink-0 flex-wrap gap-5">
+        <div className="mt-14 flex flex-col gap-4 border-t border-rule-dark pt-7 text-xs text-sage/70 sm:flex-row sm:items-center sm:justify-between">
+          <p className="max-w-xl">{t.brand.disclaimer}</p>
+          <div className="flex shrink-0 flex-wrap items-center gap-5">
             <Link href="/login" className="hover:text-ivory transition-colors">
               {t.footer.portals}
             </Link>
@@ -104,6 +115,14 @@ export function SiteFooter() {
             <Link href="/terms" className="hover:text-ivory transition-colors">
               {t.footer.terms}
             </Link>
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              className="inline-flex items-center gap-1.5 text-sage/80 hover:text-ivory transition-colors cursor-pointer"
+            >
+              <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+              {t.footer.backToTop}
+            </button>
           </div>
         </div>
       </Container>

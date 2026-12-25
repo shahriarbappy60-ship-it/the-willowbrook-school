@@ -29,6 +29,7 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
     { label: t.nav.admissions, href: "/admissions" },
     { label: t.nav.campus, href: "/campus-life" },
     { label: t.nav.news, href: "/news" },
+    { label: t.nav.contact, href: "/contact" },
   ];
 
   useEffect(() => {
@@ -64,11 +65,11 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
         className={cn(
           "fixed top-0 right-0 left-0 z-40 transition-colors duration-300 no-print border-b",
           isDesktopOverlay
-            ? "border-rule bg-ivory/98 text-forest lg:border-ivory/15 lg:bg-forest-deep/35 lg:text-ivory"
-            : "border-rule bg-ivory/98 text-forest"
+            ? "border-rule bg-ivory/98 text-forest lg:border-ivory/15 lg:bg-forest-deep/45 lg:text-ivory lg:backdrop-blur-[2px]"
+            : "border-rule bg-ivory/98 text-forest backdrop-blur-[2px]"
         )}
       >
-        <Container className="flex h-[68px] items-center justify-between gap-4 lg:h-[74px]">
+        <Container className="flex h-[68px] items-center justify-between gap-2 sm:gap-4 lg:h-[74px]">
           <Link
             href="/"
             onClick={() => setMobileOpen(false)}
@@ -85,10 +86,10 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
             />
           </Link>
 
-          {/* Desktop: 5 calm direct links */}
+          {/* Desktop: 6 calm, clear direct links */}
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex lg:items-center lg:gap-9"
+            className="hidden lg:flex lg:items-center lg:gap-7 xl:gap-8"
           >
             {links.map((link) => {
               const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
@@ -96,12 +97,13 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
                 <Link
                   key={link.href}
                   href={link.href}
+                  aria-current={active ? "page" : undefined}
                   className={cn(
                     "py-1 text-[13.5px] font-medium transition-colors whitespace-nowrap",
                     isDesktopOverlay
                       ? active
-                        ? "text-ivory underline underline-offset-8 decoration-ivory/70"
-                        : "text-ivory/85 hover:text-ivory"
+                        ? "text-ivory underline underline-offset-8 decoration-ivory/80"
+                        : "text-ivory/88 hover:text-ivory"
                       : active
                         ? "text-forest underline underline-offset-8 decoration-terracotta"
                         : "text-ink-muted hover:text-forest"
@@ -114,20 +116,21 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
           </nav>
 
           {/* Desktop Right Controls */}
-          <div className="hidden lg:flex lg:items-center lg:gap-3">
+          <div className="hidden lg:flex lg:items-center lg:gap-2.5">
             <LanguageToggle tone={isDesktopOverlay ? "light" : "dark"} compact />
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label={`${t.nav.search} (Ctrl+K)`}
               className={cn(
-                "inline-flex h-[34px] w-[34px] items-center justify-center rounded-[2px] border transition-colors cursor-pointer",
+                "inline-flex h-[34px] items-center justify-center gap-2 rounded-[2px] border px-2.5 xl:px-3 text-[12.5px] font-medium transition-colors cursor-pointer whitespace-nowrap",
                 isDesktopOverlay
-                  ? "border-ivory/30 text-ivory/90 hover:border-ivory"
+                  ? "border-ivory/35 text-ivory/92 hover:border-ivory hover:bg-ivory/10"
                   : "border-rule-strong text-ink-muted hover:border-forest hover:text-forest"
               )}
             >
-              <Search className="h-3.5 w-3.5" aria-hidden="true" />
+              <Search className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="hidden xl:inline">{t.nav.search}</span>
             </button>
             <ButtonLink
               href="/admissions/apply"
@@ -138,13 +141,14 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
             </ButtonLink>
           </div>
 
-          {/* Mobile Controls — airy unboxed editorial icons */}
-          <div className="flex items-center gap-1 lg:hidden">
+          {/* Mobile Controls — language switcher visible directly + clean search & menu */}
+          <div className="flex items-center gap-0.5 sm:gap-1.5 lg:hidden">
+            <LanguageToggle tone="dark" compact className="mr-0.5 hidden sm:inline-flex" />
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
               aria-label={t.nav.search}
-              className="inline-flex h-11 w-11 items-center justify-center text-forest transition-colors hover:text-terracotta-text cursor-pointer"
+              className="inline-flex h-11 w-10 items-center justify-center text-forest transition-colors hover:text-terracotta-text cursor-pointer"
             >
               <Search className="h-[19px] w-[19px] stroke-[1.6]" />
             </button>
@@ -153,7 +157,7 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label={mobileOpen ? t.nav.closeMenu : t.nav.openMenu}
               aria-expanded={mobileOpen}
-              className="inline-flex h-11 w-11 items-center justify-center text-forest transition-colors hover:text-terracotta-text cursor-pointer"
+              className="inline-flex h-11 w-10 items-center justify-center text-forest transition-colors hover:text-terracotta-text cursor-pointer"
             >
               {mobileOpen ? (
                 <X className="h-5 w-5 stroke-[1.6]" />
@@ -187,25 +191,57 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
                   <LanguageToggle tone="dark" />
                 </div>
 
-                <nav className="divide-y divide-rule">
-                  {links.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      onClick={() => setMobileOpen(false)}
-                      className="flex min-h-[56px] items-center font-display text-2xl text-forest hover:text-terracotta-text"
-                    >
-                      {link.label}
-                    </Link>
-                  ))}
-                  <Link
-                    href="/contact"
-                    onClick={() => setMobileOpen(false)}
-                    className="flex min-h-[56px] items-center font-display text-2xl text-forest hover:text-terracotta-text"
-                  >
-                    {t.footer.contact}
-                  </Link>
+                <nav aria-label="Mobile primary navigation" className="divide-y divide-rule">
+                  {links.map((link) => {
+                    const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
+                    return (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        aria-current={active ? "page" : undefined}
+                        onClick={() => setMobileOpen(false)}
+                        className={cn(
+                          "flex min-h-[56px] items-center justify-between font-display text-2xl transition-colors",
+                          active
+                            ? "text-terracotta-text"
+                            : "text-forest hover:text-terracotta-text"
+                        )}
+                      >
+                        <span>{link.label}</span>
+                        {active && (
+                          <span
+                            aria-hidden="true"
+                            className="h-1.5 w-1.5 rounded-full bg-terracotta-text"
+                          />
+                        )}
+                      </Link>
+                    );
+                  })}
                 </nav>
+
+                <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 border-t border-rule pt-5 text-sm text-ink-muted">
+                  <Link
+                    href="/admissions/status"
+                    onClick={() => setMobileOpen(false)}
+                    className="py-1 hover:text-forest"
+                  >
+                    {t.footer.status}
+                  </Link>
+                  <Link
+                    href="/faq"
+                    onClick={() => setMobileOpen(false)}
+                    className="py-1 hover:text-forest"
+                  >
+                    {t.footer.faq}
+                  </Link>
+                  <Link
+                    href="/events"
+                    onClick={() => setMobileOpen(false)}
+                    className="py-1 hover:text-forest"
+                  >
+                    {t.footer.events}
+                  </Link>
+                </div>
               </div>
 
               <div className="mt-8 grid grid-cols-2 gap-3 border-t border-rule pt-6">

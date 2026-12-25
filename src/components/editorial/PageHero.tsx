@@ -13,7 +13,6 @@ export function PageHero({
   eyebrow,
   title,
   description,
-  bengaliEcho,
   breadcrumbs,
   action,
   tone = "ivory",
@@ -23,7 +22,6 @@ export function PageHero({
   eyebrow?: string;
   title: React.ReactNode;
   description?: React.ReactNode;
-  bengaliEcho?: string;
   breadcrumbs?: BreadcrumbItem[];
   action?: React.ReactNode;
   tone?: "ivory" | "sage" | "forest";
@@ -111,7 +109,6 @@ export function PageHero({
             >
               {title}
             </h1>
-            {bengaliEcho ? null : null}
           </div>
           {(description || action) && (
             <div className="flex flex-col items-start gap-4 lg:col-span-4 lg:pb-1">
