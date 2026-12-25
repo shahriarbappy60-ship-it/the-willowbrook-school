@@ -41,82 +41,93 @@ export function HomeExperience() {
       <SiteHeader overlayHero />
 
       <main id="main-content">
-        {/* 1. CALM FULL-BLEED HERO */}
-        <section className="relative flex min-h-[86vh] w-full items-end overflow-hidden bg-forest-deep">
-          <Image
-            src="/images/hero-courtyard.jpg"
-            alt="Sunlit arched courtyard of The Willowbrook School shaded by a weeping willow tree"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-center"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-forest-deep/88 via-forest-deep/38 to-forest-deep/25"
-          />
+        {/* 1. ART-DIRECTED HERO — Split editorial on mobile/tablet, full-bleed on desktop */}
+        <section className="relative pt-[68px] lg:pt-0 lg:flex lg:min-h-[86vh] lg:w-full lg:items-end lg:overflow-hidden lg:bg-forest-deep">
+          {/* Unobstructed Courtyard Photo on Mobile/Tablet; Full-bleed Backdrop on Desktop */}
+          <div className="relative h-[44svh] min-h-[280px] max-h-[430px] w-full overflow-hidden bg-forest-deep lg:static lg:h-auto lg:min-h-0 lg:max-h-none">
+            <Image
+              src="/images/hero-courtyard.jpg"
+              alt="Sunlit arched courtyard of The Willowbrook School shaded by a weeping willow tree"
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover object-[60%_56%] lg:object-center"
+            />
+            <div
+              aria-hidden="true"
+              className="hidden lg:block lg:absolute lg:inset-0 lg:bg-gradient-to-t lg:from-forest-deep/88 lg:via-forest-deep/38 lg:to-forest-deep/25"
+            />
+          </div>
 
-          <Container className="relative z-10 pb-14 pt-32 sm:pb-20">
-            <div className="max-w-3xl">
-              <motion.p
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, ease: EASE_EDITORIAL }}
-                className="type-eyebrow mb-4 text-sage"
-              >
-                {t.home.heroEyebrow}
-              </motion.p>
-              <motion.h1
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.05, ease: EASE_EDITORIAL }}
-                className={cn(
-                  "type-hero text-ivory",
-                  lang === "bn" && "leading-[1.2] tracking-normal"
-                )}
-              >
-                {t.home.heroLine1}
-                <em
+          {/* Calm Ivory Plinth on Mobile/Tablet; Editorial Overlay on Desktop */}
+          <div className="border-b border-rule bg-ivory py-9 sm:py-12 lg:relative lg:z-10 lg:w-full lg:border-b-0 lg:bg-transparent lg:pb-20 lg:pt-32">
+            <Container>
+              <div className="max-w-3xl">
+                <motion.p
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45, ease: EASE_EDITORIAL }}
+                  className="type-eyebrow mb-3.5 text-terracotta-text lg:mb-4 lg:text-sage"
+                >
+                  {t.home.heroEyebrow}
+                </motion.p>
+                <motion.h1
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.55, delay: 0.05, ease: EASE_EDITORIAL }}
                   className={cn(
-                    "italic font-light text-sage",
-                    lang === "bn" && "pr-2.5"
+                    "font-display font-normal text-forest lg:text-ivory",
+                    lang === "bn"
+                      ? "text-[2.15rem] leading-[1.24] tracking-normal sm:text-[2.85rem] lg:text-[4.65rem] lg:leading-[1.18]"
+                      : "text-[2.45rem] leading-[1.06] tracking-[-0.025em] sm:text-[3.4rem] lg:type-hero"
                   )}
                 >
-                  {t.home.heroWonder}
-                </em>
-                {t.home.heroLine2}
-              </motion.h1>
-              <motion.p
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.1, ease: EASE_EDITORIAL }}
-                className="mt-5 max-w-xl text-base leading-relaxed text-ivory/88 sm:text-lg"
-              >
-                {t.home.heroSub}
-              </motion.p>
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: 0.15, ease: EASE_EDITORIAL }}
-                className="mt-8 flex flex-wrap items-center gap-6"
-              >
-                <ButtonLink
-                  href="/admissions/apply"
-                  size="lg"
-                  className="border-ivory bg-ivory text-forest hover:bg-sage hover:border-sage"
+                  {t.home.heroLine1}
+                  <em
+                    className={cn(
+                      "italic font-light text-terracotta-text lg:text-sage",
+                      lang === "bn" && "pr-2"
+                    )}
+                  >
+                    {t.home.heroWonder}
+                  </em>
+                  {t.home.heroLine2}
+                </motion.h1>
+                <motion.p
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45, delay: 0.1, ease: EASE_EDITORIAL }}
+                  className={cn(
+                    "mt-4 max-w-lg text-[15.5px] leading-relaxed text-ink-muted sm:text-[16.5px] lg:mt-5 lg:max-w-xl lg:text-lg lg:text-ivory/88",
+                    lang === "bn" && "leading-[1.72]"
+                  )}
                 >
-                  {t.home.applyBtn}
-                </ButtonLink>
-                <Link
-                  href="/contact"
-                  className="editorial-link text-ivory hover:text-sage"
+                  {t.home.heroSub}
+                </motion.p>
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45, delay: 0.14, ease: EASE_EDITORIAL }}
+                  className="mt-7 flex flex-wrap items-center gap-5 sm:gap-6 lg:mt-8"
                 >
-                  {t.home.visitLink}
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </motion.div>
-            </div>
-          </Container>
+                  <ButtonLink
+                    href="/admissions/apply"
+                    size="md"
+                    className="lg:h-[50px] lg:px-8 lg:text-[14px] lg:border-ivory lg:bg-ivory lg:text-forest lg:hover:bg-sage lg:hover:border-sage"
+                  >
+                    {t.home.applyBtn}
+                  </ButtonLink>
+                  <Link
+                    href="/contact"
+                    className="editorial-link text-forest lg:text-ivory lg:hover:text-sage"
+                  >
+                    {t.home.visitLink}
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                </motion.div>
+              </div>
+            </Container>
+          </div>
         </section>
 
         {/* 2. QUIET INTRODUCTION & 3 ESSENTIAL NUMBERS */}
