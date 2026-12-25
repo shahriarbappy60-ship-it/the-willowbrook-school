@@ -56,8 +56,10 @@ export function PageHero({
                         className={cn(
                           "transition-colors",
                           isDark
-                            ? "text-sage/75 hover:text-ivory"
-                            : "text-ink-subtle hover:text-forest"
+                            ? "text-sage/85 hover:text-ivory"
+                            : tone === "sage"
+                              ? "text-forest/80 hover:text-forest"
+                              : "text-ink-subtle hover:text-forest"
                         )}
                       >
                         {crumb.label}
@@ -78,7 +80,11 @@ export function PageHero({
                         aria-hidden="true"
                         className={cn(
                           "h-3 w-3",
-                          isDark ? "text-sage/45" : "text-ink-subtle/60"
+                          isDark
+                            ? "text-sage/60"
+                            : tone === "sage"
+                              ? "text-forest/60"
+                              : "text-ink-subtle/70"
                         )}
                       />
                     )}

@@ -27,7 +27,7 @@ export function Label({
 }
 
 const fieldBase =
-  "w-full rounded-[2px] border border-rule-strong bg-ivory-warm px-3.5 text-[14.5px] text-charcoal placeholder:text-ink-subtle/75 transition-colors duration-150 hover:border-forest/50 focus:border-forest focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-terracotta-text disabled:cursor-not-allowed disabled:bg-ivory-muted disabled:text-ink-muted aria-[invalid=true]:border-status-danger";
+  "w-full rounded-[2px] border border-rule-strong bg-ivory-warm px-3.5 text-[16px] sm:text-[15px] text-charcoal placeholder:text-ink-subtle/75 transition-colors duration-150 hover:border-forest/50 focus:border-forest focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-terracotta-text disabled:cursor-not-allowed disabled:bg-ivory-muted disabled:text-ink-muted aria-[invalid=true]:border-status-danger";
 
 export const Input = React.forwardRef<
   HTMLInputElement,

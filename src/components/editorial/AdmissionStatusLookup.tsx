@@ -10,31 +10,31 @@ import {
   Input,
   StatusBadge,
 } from "@/components/ui";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 export function AdmissionStatusLookup() {
+  const { t } = useLanguage();
   const [refCode, setRefCode] = useState("");
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [result, setResult] = useState<null | {
     ref: string;
     status: string;
-    updated: string;
     note: string;
   }>(null);
 
   const handleLookup = (e: React.FormEvent) => {
     e.preventDefault();
     if (!/^WBS-\d{4}-\d{4}$/i.test(refCode.trim()) || !email.includes("@")) {
-      setError("Enter a valid reference code (e.g., WBS-2027-4821) and guardian email.");
+      setError(t.statusLookup.error);
       setResult(null);
       return;
     }
     setError("");
     setResult({
       ref: refCode.trim().toUpperCase(),
-      status: "Under Review (Demo)",
-      updated: "Preview mode",
-      note: "Once connected to the database in Phase 8, this lookup returns masked status history only — private student details are never publicly exposed.",
+      status: t.statusLookup.previewBadge,
+      note: t.statusLookup.previewNote,
     });
   };
 
@@ -43,11 +43,7 @@ export function AdmissionStatusLookup() {
       <Container className="max-w-2xl">
         <div className="mb-6 flex items-start gap-3 border border-rule bg-sage-soft px-4 py-3 text-xs leading-relaxed text-forest">
           <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-          <p>
-            To protect family privacy, status checks require both your unique
-            application reference and guardian email address. Live database
-            verification connects in <strong>Phase 8</strong>.
-          </p>
+          <p>{t.statusLookup.notice}</p>
         </div>
 
         <form
@@ -56,10 +52,10 @@ export function AdmissionStatusLookup() {
           className="space-y-5 border border-rule bg-ivory-warm p-7 sm:p-9"
         >
           <FormField
-            label="Application Reference"
+            label={t.statusLookup.refLabel}
             htmlFor="status-ref"
             required
-            hint="Format: WBS-2027-4821"
+            hint={t.statusLookup.refHint}
           >
             <Input
               id="status-ref"
@@ -69,7 +65,7 @@ export function AdmissionStatusLookup() {
               className="uppercase tabular-nums"
             />
           </FormField>
-          <FormField label="Guardian Email" htmlFor="status-email" required>
+          <FormField label={t.statusLookup.emailLabel} htmlFor="status-email" required>
             <Input
               id="status-email"
               type="email"
@@ -87,7 +83,7 @@ export function AdmissionStatusLookup() {
           )}
           <Button type="submit" variant="primary">
             <Search className="h-4 w-4" aria-hidden="true" />
-            Check Status
+            {t.statusLookup.submit}
           </Button>
         </form>
 

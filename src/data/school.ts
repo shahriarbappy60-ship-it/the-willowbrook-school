@@ -15,7 +15,7 @@ export const SCHOOL = {
   agesRange: "Ages 3 to 11",
   address: {
     line1: "14 Banyan Walk, Willowbrook Enclave",
-    line2: "Dhaka 1212, Bangladesh (Fictional Address)",
+    line2: "Dhaka 1212, Bangladesh",
     hours: "Sunday – Thursday · 08:00 – 15:30",
     admissionsHours: "Visits by appointment · 09:00 – 13:00",
   },
@@ -85,7 +85,7 @@ export const CLASS_PROGRAMS: ClassProgram[] = [
       "Demonstrates care for shared materials and living plants",
     ],
     homeroomLead: "Ms. Eleanor Hartwell",
-    tuitionAnnualDemo: "৳240,000 / year (fictional demo)",
+    tuitionAnnualDemo: "৳240,000 / year",
   },
   {
     slug: "sprouts",
@@ -120,7 +120,7 @@ export const CLASS_PROGRAMS: ClassProgram[] = [
       "Explores numbers concretely with curiosity rather than rote drills",
     ],
     homeroomLead: "Ms. Eleanor Hartwell",
-    tuitionAnnualDemo: "৳260,000 / year (fictional demo)",
+    tuitionAnnualDemo: "৳260,000 / year",
   },
   {
     slug: "grade-1",
@@ -155,7 +155,7 @@ export const CLASS_PROGRAMS: ClassProgram[] = [
       "Works cooperatively on long-term classroom investigations",
     ],
     homeroomLead: "Mr. Rafiqul Islam",
-    tuitionAnnualDemo: "৳290,000 / year (fictional demo)",
+    tuitionAnnualDemo: "৳290,000 / year",
   },
   {
     slug: "grade-2",
@@ -168,8 +168,8 @@ export const CLASS_PROGRAMS: ClassProgram[] = [
       "Strengthening fluency across writing, arithmetic reasoning, botanical sketching, and ensemble music.",
     editorialIntro:
       "Grade 2 encourages learners to move from first questions toward structured investigation. Children craft longer personal narratives, maintain nature observation notebooks, and build confidence speaking before their peers.",
-    image: "/images/classroom-sunlight.jpg",
-    imageAlt: "Warm limewash classroom with wooden desks and dappled courtyard sunlight",
+    image: "/images/hero-courtyard.jpg",
+    imageAlt: "Primary students walking beneath sunlit terracotta courtyard arches",
     dailyRhythm: [
       { time: "08:00", activity: "Courtyard assembly & mindful reading" },
       { time: "08:45", activity: "English reading circles & narrative writing" },
@@ -190,7 +190,7 @@ export const CLASS_PROGRAMS: ClassProgram[] = [
       "Practices attentive listening in small-group dialogues",
     ],
     homeroomLead: "Ms. Farzana Karim",
-    tuitionAnnualDemo: "৳305,000 / year (fictional demo)",
+    tuitionAnnualDemo: "৳305,000 / year",
   },
   {
     slug: "grade-3",
@@ -203,8 +203,8 @@ export const CLASS_PROGRAMS: ClassProgram[] = [
       "A pivotal year of research notebooks, fractions, heritage studies, clay sculpture, and choral performance.",
     editorialIntro:
       "Grade 3 nurtures intellectual independence. Learners transition from learning to read toward reading to learn — consulting library volumes, running gentle science experiments, and reflecting thoughtfully on community responsibility.",
-    image: "/images/library-atelier.jpg",
-    imageAlt: "Quiet primary library reading table beneath arched windows",
+    image: "/images/music-pavilion.jpg",
+    imageAlt: "Warm timber music and creative pavilion opening onto garden foliage",
     dailyRhythm: [
       { time: "08:00", activity: "Morning reading & current-wonder journal" },
       { time: "08:45", activity: "English seminar & literary analysis" },
@@ -225,7 +225,7 @@ export const CLASS_PROGRAMS: ClassProgram[] = [
       "Demonstrates steady personal organization and empathy",
     ],
     homeroomLead: "Mr. Tanvir Ahmed",
-    tuitionAnnualDemo: "৳325,000 / year (fictional demo)",
+    tuitionAnnualDemo: "৳325,000 / year",
   },
   {
     slug: "grade-4",
@@ -238,8 +238,8 @@ export const CLASS_PROGRAMS: ClassProgram[] = [
       "Deepening critical thought through history seminars, experimental science, coding foundations, and creative studios.",
     editorialIntro:
       "Grade 4 invites students to examine how ideas connect across disciplines — from the mathematics of architectural arches to the poetry of rivers. Ethical reflection and student-led assemblies grow central to school life.",
-    image: "/images/garden-inquiry.jpg",
-    imageAlt: "Students conducting botanical observation outdoors",
+    image: "/images/science-discovery.jpg",
+    imageAlt: "Primary students exploring botanical specimens and magnifying glasses at a wooden science table",
     dailyRhythm: [
       { time: "08:00", activity: "Advisor circle & reading workshop" },
       { time: "08:45", activity: "Literary seminars & research writing" },
@@ -260,7 +260,7 @@ export const CLASS_PROGRAMS: ClassProgram[] = [
       "Mentors younger Seedlings and Sprouts learners during buddy hours",
     ],
     homeroomLead: "Ms. Meera Sen",
-    tuitionAnnualDemo: "৳345,000 / year (fictional demo)",
+    tuitionAnnualDemo: "৳345,000 / year",
   },
   {
     slug: "grade-5",
@@ -273,8 +273,8 @@ export const CLASS_PROGRAMS: ClassProgram[] = [
       "Culminating primary capstone exhibition, leadership stewardship, rigorous literacy, and readiness for secondary school.",
     editorialIntro:
       "Our senior primary year celebrates voice, agency, and intellectual poise. Each spring, Grade 5 learners present an independent Exhibition of Wonder — combining archival research, craft, writing, and public dialogue for families and faculty.",
-    image: "/images/classroom-sunlight.jpg",
-    imageAlt: "Bright senior primary classroom prepared for seminar dialogue",
+    image: "/images/colonnade-bench.jpg",
+    imageAlt: "Arched limewash and brick exterior of The Willowbrook School framed by mature trees",
     dailyRhythm: [
       { time: "08:00", activity: "Morning leadership briefing & independent study" },
       { time: "08:45", activity: "Humanities seminar: history, ethics & writing" },
@@ -295,7 +295,7 @@ export const CLASS_PROGRAMS: ClassProgram[] = [
       "Leads younger peers with humility, clarity, and kindness",
     ],
     homeroomLead: "Mr. Rafiqul Islam",
-    tuitionAnnualDemo: "৳365,000 / year (fictional demo)",
+    tuitionAnnualDemo: "৳365,000 / year",
   },
 ];
 
@@ -318,7 +318,7 @@ export const FACULTY: FacultyProfile[] = [
     name: "Dr. Nandita Rahman",
     role: "Principal & Founding Educator",
     department: "Leadership",
-    credentials: "Ed.D. Primary Curriculum · M.Ed. Child Development (fictional)",
+    credentials: "Ed.D. Primary Curriculum · M.Ed. Child Development",
     tenureYears: 18,
     bio: "Nandita founded The Willowbrook School in 2008 with a quiet conviction: primary education should protect curiosity while cultivating genuine intellectual discipline. Her work centers on bilingual literacy and contemplative outdoor classrooms.",
     quote: "When we slow the pace of childhood just enough to notice a leaf or finish a thought, deep learning follows effortlessly.",
@@ -330,9 +330,10 @@ export const FACULTY: FacultyProfile[] = [
     name: "Mr. Rafiqul Islam",
     role: "Deputy Head, Primary Academics",
     department: "Leadership",
-    credentials: "M.A. Educational Leadership · B.Ed. (fictional)",
+    credentials: "M.A. Educational Leadership · B.Ed.",
     tenureYears: 12,
     bio: "Rafiqul leads curriculum coherence across Grades 1 through 5, mentoring teachers in seminar dialogue, fair assessment practices, and gentle academic transition into secondary schooling.",
+    image: "/images/faculty-rafiqul-islam.jpg",
     initials: "RI",
   },
   {
@@ -340,9 +341,10 @@ export const FACULTY: FacultyProfile[] = [
     name: "Ms. Eleanor Hartwell",
     role: "Director of Early Years & Inquiry",
     department: "Early Years",
-    credentials: "M.Ed. Reggio-Inspired Pedagogy (fictional)",
+    credentials: "M.Ed. Reggio-Inspired Pedagogy",
     tenureYears: 9,
     bio: "Drawing on over a decade in international Early Years ateliers, Eleanor designs Willowbrook's Seedlings and Sprouts learning environments around natural light, timber materials, and child-led observation.",
+    image: "/images/faculty-eleanor-hartwell.jpg",
     initials: "EH",
   },
   {
@@ -350,9 +352,10 @@ export const FACULTY: FacultyProfile[] = [
     name: "Ms. Farzana Karim",
     role: "Senior Bengali Heritage & Literature Lead",
     department: "Academics",
-    credentials: "M.A. Bengali Literature · Diploma in Bilingual Pedagogy (fictional)",
+    credentials: "M.A. Bengali Literature · Diploma in Bilingual Pedagogy",
     tenureYears: 11,
     bio: "Farzana stewards our Bengali curriculum, guiding children from joyful folk rhymes in Early Years to expressive prose, calligraphy, and classical poetry in Upper Primary.",
+    image: "/images/faculty-farzana-karim.jpg",
     initials: "FK",
   },
   {
@@ -360,9 +363,10 @@ export const FACULTY: FacultyProfile[] = [
     name: "Mr. Tanvir Ahmed",
     role: "Mathematics & Curiosity Lab Coordinator",
     department: "Academics",
-    credentials: "M.Sc. Applied Mathematics · PGCE Primary (fictional)",
+    credentials: "M.Sc. Applied Mathematics · PGCE Primary",
     tenureYears: 7,
     bio: "Tanvir transforms arithmetic into visible discovery — blending geometric puzzles, courtyard measurement projects, and structured reasoning across Grades 1 to 5.",
+    image: "/images/faculty-tanvir-ahmed.jpg",
     initials: "TA",
   },
   {
@@ -370,9 +374,10 @@ export const FACULTY: FacultyProfile[] = [
     name: "Ms. Meera Sen",
     role: "Visual Arts & Ceramics Atelier Lead",
     department: "Arts & Wellbeing",
-    credentials: "MFA Printmaking & Ceramics (fictional)",
+    credentials: "MFA Printmaking & Ceramics",
     tenureYears: 8,
     bio: "A practicing ceramicist and illustrator, Meera guides students through natural pigments, wheel-free clay vessels, botanical drawing, and printmaking inside the West Atelier.",
+    image: "/images/faculty-meera-sen.jpg",
     initials: "MS",
   },
   {
@@ -380,9 +385,10 @@ export const FACULTY: FacultyProfile[] = [
     name: "Mr. David Okafor",
     role: "Music, Rhythm & Choral Director",
     department: "Arts & Wellbeing",
-    credentials: "M.Mus. Choral Conducting (fictional)",
+    credentials: "M.Mus. Choral Conducting",
     tenureYears: 5,
     bio: "David directs the Willowbrook Choir and weekly acoustic rhythm studios, weaving South Asian folk melodies alongside international choral repertoire.",
+    image: "/images/faculty-david-okafor.jpg",
     initials: "DO",
   },
   {
@@ -390,9 +396,10 @@ export const FACULTY: FacultyProfile[] = [
     name: "Ms. Anika Chowdhury",
     role: "Student Wellbeing & Pastoral Lead",
     department: "Arts & Wellbeing",
-    credentials: "M.Sc. Child & School Psychology (fictional)",
+    credentials: "M.Sc. Child & School Psychology",
     tenureYears: 6,
     bio: "Anika partners closely with families and homeroom educators to ensure every child experiences emotional safety, belonging, and individualized care throughout their primary years.",
+    image: "/images/faculty-anika-chowdhury.jpg",
     initials: "AC",
   },
 ];
@@ -478,8 +485,8 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     author: "Admissions Office",
     excerpt:
       "We warmly invite prospective families to book a morning courtyard walk and explore Early Years through Grade 5 placements.",
-    image: "/images/hero-courtyard.jpg",
-    imageAlt: "Willowbrook arched courtyard on a bright morning",
+    image: "/images/colonnade-bench.jpg",
+    imageAlt: "Arched limewash facade and shaded entrance of The Willowbrook School",
     body: [
       "Enquiry and application windows are now open for the 2027–2028 academic session across Seedlings, Sprouts, and primary placements (Grades 1–5).",
       "We welcome families in small weekly morning groups so you can experience classrooms as they naturally unfold — quiet, engaged, and unhurried. Please submit an application or arrange a visit through our Admissions office.",
@@ -512,8 +519,8 @@ export const NEWS_ARTICLES: NewsArticle[] = [
     author: "Mr. David Okafor",
     excerpt:
       "Acoustic folk arrangements and two-part choral pieces brought three generations of Willowbrook families into the courtyard.",
-    image: "/images/hero-courtyard.jpg",
-    imageAlt: "Evening view framing the school courtyard and willow tree",
+    image: "/images/music-pavilion.jpg",
+    imageAlt: "Warm timber music pavilion opening onto the green courtyard",
     body: [
       "With lanterns strung gently beneath the willow canopy and mats spread along the terracotta pavers, seventy-four choir learners performed an intimate evening repertoire spanning Bengali folk songs and contemporary choral rounds.",
       "No microphones were used — allowing young voices and acoustic timber acoustics to carry naturally across the garden.",
@@ -677,7 +684,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     caption: "Floor-to-ceiling oak bookshelves holding 4,800+ English and Bengali volumes.",
     image: "/images/library-atelier.jpg",
     imageAlt: "Two primary students reading together beside tall arched library windows",
-    aspect: "tall",
+    aspect: "wide",
   },
   {
     id: "g-3",
@@ -685,8 +692,8 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     album: "Nature",
     caption: "Weekly observational gardening nurtures patience and ecological stewardship.",
     image: "/images/garden-inquiry.jpg",
-    imageAlt: "Primary students and educator examining potted seedlings in a school garden",
-    aspect: "square",
+    imageAlt: "Primary students sketching seedlings in raised terracotta garden beds with a teacher",
+    aspect: "wide",
   },
   {
     id: "g-4",
@@ -694,26 +701,53 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     album: "Studios",
     caption: "Natural pigments, stoneware clay, and north-facing light in the West Atelier.",
     image: "/images/art-atelier.jpg",
-    imageAlt: "Art studio filled with natural daylight, wooden worktables, and watercolours",
-    aspect: "square",
+    imageAlt: "Primary students painting with watercolours and shaping clay in a sunlit studio",
+    aspect: "wide",
   },
   {
     id: "g-5",
-    title: "Sunlit Seminar Room",
+    title: "Sunlit Seminar Classroom",
     album: "Campus",
-    caption: "Acoustic timber desks arranged for dialogue rather than rows of rote instruction.",
+    caption: "Solid timber tables arranged for dialogue rather than rows of rote instruction.",
     image: "/images/classroom-sunlight.jpg",
-    imageAlt: "Serene primary classroom with warm plaster walls and morning shadows",
+    imageAlt: "Serene indoor primary classroom with limewash walls, green arched windows, and oak desks",
     aspect: "wide",
   },
   {
     id: "g-6",
-    title: "Beneath the Colonnade",
+    title: "Music & Creative Pavilion",
+    album: "Studios",
+    caption: "An open-air timber hall welcoming choral rehearsal, acoustic rhythm, and quiet movement.",
+    image: "/images/music-pavilion.jpg",
+    imageAlt: "Warm timber music pavilion with xylophone, drums, and guitar opening onto the garden",
+    aspect: "wide",
+  },
+  {
+    id: "g-7",
+    title: "Science Discovery Table",
+    album: "Nature",
+    caption: "Magnifying glasses, specimen jars, and field sketchbooks invite hands-on observation.",
+    image: "/images/science-discovery.jpg",
+    imageAlt: "Children's hands exploring botanical specimens and magnifying glasses on a wooden table",
+    aspect: "wide",
+  },
+  {
+    id: "g-8",
+    title: "Natural Timber Playground",
     album: "Campus",
-    caption: "Quiet conversations between Principal Dr. Nandita Rahman and visiting families.",
-    image: "/images/principal-portrait.jpg",
-    imageAlt: "Portrait of the Principal standing inside a sunlit school colonnade",
-    aspect: "tall",
+    caption: "Shaded climbing logs and grassy lawns encourage unhurried outdoor play.",
+    image: "/images/school-playground.jpg",
+    imageAlt: "Natural wooden climbing playground shaded by mature banyan and willow trees",
+    aspect: "wide",
+  },
+  {
+    id: "g-9",
+    title: "The Shaded Colonnade",
+    album: "Campus",
+    caption: "Warm limewash arches, terracotta planters, and a quiet timber bench along Banyan Walk.",
+    image: "/images/colonnade-bench.jpg",
+    imageAlt: "Shaded arched colonnade walkway with potted ferns and a wooden bench",
+    aspect: "wide",
   },
 ];
 
@@ -798,7 +832,7 @@ export const FACILITIES = [
     description:
       "Dedicated studio equipped with north-facing light, kiln access, natural mineral pigments, printmaking rollers, and tactile loose-parts archives.",
     image: "/images/art-atelier.jpg",
-    imageAlt: "Sunlit primary school art studio",
+    imageAlt: "Sunlit primary school art studio with watercolour tables",
   },
   {
     title: "Botanical Teaching Gardens",
@@ -806,7 +840,7 @@ export const FACILITIES = [
     description:
       "Raised terracotta beds tended across every grade, supporting composting lessons, pollinator habitats, seasonal harvests, and sketching journals.",
     image: "/images/garden-inquiry.jpg",
-    imageAlt: "Raised terracotta garden beds with lush green plants",
+    imageAlt: "Raised terracotta garden beds with students sketching seedlings",
   },
   {
     title: "Seminar & Discovery Classrooms",
@@ -814,15 +848,31 @@ export const FACILITIES = [
     description:
       "Breathable, naturally lit learning spaces furnished with solid timber desks arranged for collaborative dialogue and hands-on mathematics.",
     image: "/images/classroom-sunlight.jpg",
-    imageAlt: "Bright seminar classroom with wooden furniture",
+    imageAlt: "Bright seminar classroom with wooden furniture and arched green windows",
   },
   {
     title: "Music & Movement Pavilion",
     category: "Performance",
     description:
       "An acoustically warm timber hall for daily rhythm workshops, choir rehearsals, folk ensembles, and gentle indoor movement sessions.",
-    image: "/images/hero-courtyard.jpg",
-    imageAlt: "Quiet timber-framed pavilion opening onto courtyard greenery",
+    image: "/images/music-pavilion.jpg",
+    imageAlt: "Open timber music pavilion overlooking green courtyard trees",
+  },
+  {
+    title: "Science Discovery Corner",
+    category: "Science",
+    description:
+      "Equipped with magnifying lenses, botanical specimen jars, soil samples, and open field notebooks for calm empirical inquiry.",
+    image: "/images/science-discovery.jpg",
+    imageAlt: "Wooden science discovery table with magnifying glasses and pressed leaves",
+  },
+  {
+    title: "Natural Timber Playground",
+    category: "Play & Movement",
+    description:
+      "Thoughtfully crafted balance logs and climbing frames set beneath mature banyan and willow trees beside soft grassy lawns.",
+    image: "/images/school-playground.jpg",
+    imageAlt: "Shaded outdoor school playground with natural timber structures",
   },
 ];
 

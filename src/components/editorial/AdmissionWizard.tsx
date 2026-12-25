@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, FileUp, Info, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, FileUp, Info, RotateCcw, X } from "lucide-react";
 import {
   Button,
   ButtonLink,
@@ -16,21 +16,11 @@ import {
   Textarea,
   useToast,
 } from "@/components/ui";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { CLASS_PROGRAMS, SCHOOL } from "@/data/school";
 import { cn } from "@/lib/cn";
 
 const STORAGE_KEY = "willowbrook_admission_draft_v1";
-
-const STEP_LABELS = [
-  "Session",
-  "Class",
-  "Student",
-  "Guardian",
-  "History",
-  "Files",
-  "Review",
-  "Done",
-];
 
 interface DraftState {
   session: string;
@@ -72,6 +62,7 @@ const INITIAL_DRAFT: DraftState = {
 
 export function AdmissionWizard() {
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [step, setStep] = useState(0);
   const [maxReached, setMaxReached] = useState(0);
   const [draft, setDraft] = useState<DraftState>(INITIAL_DRAFT);
@@ -80,6 +71,8 @@ export function AdmissionWizard() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [reference, setReference] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const stepLabels = t.wizard.steps;
 
   const persistDraft = (nextDraft: DraftState, nextStep: number) => {
     try {
@@ -95,7 +88,6 @@ export function AdmissionWizard() {
     }
   };
 
-  // Restore saved draft from localStorage after hydration safely
   useEffect(() => {
     const id = window.requestAnimationFrame(() => {
       try {
@@ -145,24 +137,49 @@ export function AdmissionWizard() {
     } catch {
       // noop
     }
-    toast({ tone: "info", title: "Draft cleared", description: "Started a fresh application." });
+    toast({ tone: "info", title: t.wizard.clearDraft, description: "Started a fresh application." });
+  };
+
+  const focusField = (fieldId: string) => {
+    window.requestAnimationFrame(() => {
+      document.getElementById(fieldId)?.focus();
+    });
   };
 
   const validateStep = (targetStep = step) => {
     const errs: Record<string, string> = {};
+    let firstInvalidId: string | null = null;
+
     if (targetStep === 2) {
-      if (!draft.studentName.trim()) errs.studentName = "Enter the child's full name.";
-      if (!draft.dateOfBirth) errs.dateOfBirth = "Select date of birth.";
+      if (!draft.studentName.trim()) {
+        errs.studentName = t.wizard.errors.studentName;
+        firstInvalidId ??= "st-name";
+      }
+      if (!draft.dateOfBirth) {
+        errs.dateOfBirth = t.wizard.errors.dob;
+        firstInvalidId ??= "st-dob";
+      }
     }
     if (targetStep === 3) {
-      if (!draft.guardianName.trim()) errs.guardianName = "Enter guardian's full name.";
-      if (!draft.guardianEmail.includes("@")) errs.guardianEmail = "Enter a valid email address.";
-      if (draft.guardianPhone.trim().length < 7) errs.guardianPhone = "Enter a valid contact phone number.";
+      if (!draft.guardianName.trim()) {
+        errs.guardianName = t.wizard.errors.guardianName;
+        firstInvalidId ??= "gd-name";
+      }
+      if (!draft.guardianEmail.includes("@")) {
+        errs.guardianEmail = t.wizard.errors.email;
+        firstInvalidId ??= "gd-email";
+      }
+      if (draft.guardianPhone.trim().length < 7) {
+        errs.guardianPhone = t.wizard.errors.phone;
+        firstInvalidId ??= "gd-phone";
+      }
     }
     if (targetStep === 6 && !draft.declaration) {
-      errs.declaration = "Please confirm the declaration before submitting.";
+      errs.declaration = t.wizard.errors.declaration;
     }
+
     setFieldErrors(errs);
+    if (firstInvalidId) focusField(firstInvalidId);
     return Object.keys(errs).length === 0;
   };
 
@@ -190,7 +207,7 @@ export function AdmissionWizard() {
     if (!validateStep(6)) return;
     setSubmitting(true);
     try {
-      await new Promise((r) => setTimeout(r, 400));
+      await new Promise((r) => setTimeout(r, 350));
       const code = `WBS-${draft.session.slice(0, 4)}-${String(
         Math.floor(1000 + Math.random() * 8999)
       )}`;
@@ -203,8 +220,8 @@ export function AdmissionWizard() {
       }
       toast({
         tone: "success",
-        title: "Application preview recorded",
-        description: `Reference ${code} generated (demo mode).`,
+        title: t.wizard.s8Title,
+        description: `Reference ${code}`,
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
     } finally {
@@ -216,19 +233,33 @@ export function AdmissionWizard() {
     if (!file) return;
     const allowed = ["application/pdf", "image/jpeg", "image/png"];
     if (!allowed.includes(file.type)) {
-      setFieldErrors({ docs: "Only PDF, JPG, or PNG files are accepted." });
+      setFieldErrors({ docs: t.wizard.errors.fileType });
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setFieldErrors({ docs: "Each document must be under 5 MB." });
+      setFieldErrors({ docs: t.wizard.errors.fileSize });
       return;
     }
     setFieldErrors({});
-    setDraft((prev) => ({
-      ...prev,
-      docs: { ...prev.docs, [key]: `${file.name} (${Math.round(file.size / 1024)} KB)` },
-    }));
+    const nextDraft = {
+      ...draft,
+      docs: { ...draft.docs, [key]: `${file.name} (${Math.round(file.size / 1024)} KB)` },
+    };
+    setDraft(nextDraft);
+    if (hydrated && step < 7) persistDraft(nextDraft, step);
   };
+
+  const removeFile = (key: string) => {
+    const nextDocs = { ...draft.docs };
+    delete nextDocs[key];
+    const nextDraft = { ...draft, docs: nextDocs };
+    setDraft(nextDraft);
+    if (hydrated && step < 7) persistDraft(nextDraft, step);
+  };
+
+  const stepOfText = t.wizard.stepOf
+    .replace("{current}", String(Math.min(step + 1, 8)))
+    .replace("{total}", "8");
 
   return (
     <section className="py-10 lg:py-16">
@@ -238,7 +269,7 @@ export function AdmissionWizard() {
           aria-label="Application progress"
           className="mb-8 hidden grid-cols-8 gap-2 sm:grid"
         >
-          {STEP_LABELS.map((label, idx) => {
+          {stepLabels.map((label, idx) => {
             const done = idx < step || step === 7;
             const current = idx === step && step !== 7;
             const canJump = step !== 7 && idx <= maxReached;
@@ -248,6 +279,7 @@ export function AdmissionWizard() {
                   type="button"
                   disabled={!canJump}
                   onClick={() => jumpTo(idx)}
+                  aria-current={current ? "step" : undefined}
                   className={cn(
                     "flex w-full flex-col gap-1.5 text-left transition-opacity",
                     canJump ? "cursor-pointer" : "cursor-default opacity-65"
@@ -255,13 +287,13 @@ export function AdmissionWizard() {
                 >
                   <span
                     className={cn(
-                      "block h-1 w-full transition-colors",
+                      "block h-1.5 w-full transition-colors",
                       done ? "bg-forest" : current ? "bg-terracotta" : "bg-rule"
                     )}
                   />
                   <span
                     className={cn(
-                      "truncate text-[10.5px] font-medium tracking-[0.06em] uppercase",
+                      "truncate text-[11px] font-medium",
                       current ? "text-forest" : done ? "text-ink-muted" : "text-ink-subtle"
                     )}
                   >
@@ -277,13 +309,13 @@ export function AdmissionWizard() {
         <div className="mb-6 sm:hidden">
           <div className="mb-2 flex items-center justify-between text-xs">
             <span className="font-medium text-forest">
-              Step {Math.min(step + 1, 8)} of 8 · {STEP_LABELS[step]}
+              {stepOfText} · {stepLabels[step]}
             </span>
             <span className="tabular-nums text-ink-subtle">
               {Math.round(((step + 1) / 8) * 100)}%
             </span>
           </div>
-          <div className="h-1 w-full bg-rule">
+          <div className="h-1.5 w-full bg-rule">
             <div
               className="h-full bg-forest transition-all duration-300"
               style={{ width: `${((step + 1) / 8) * 100}%` }}
@@ -291,14 +323,14 @@ export function AdmissionWizard() {
           </div>
         </div>
 
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border border-rule bg-sage-soft px-4 py-2.5 text-xs text-forest">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border border-rule bg-sage-soft px-4 py-3 text-xs text-forest">
           <p className="flex items-center gap-2">
             <Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>
-              Demo preview (DB/uploads connect in <strong>Phase 8</strong>).
+              {t.wizard.demoNote}
               {savedAt && step < 7 && (
                 <span className="ml-1.5 text-forest/75">
-                  · Draft saved {savedAt}
+                  · {t.wizard.draftSaved} ({savedAt})
                 </span>
               )}
             </span>
@@ -310,7 +342,7 @@ export function AdmissionWizard() {
               className="inline-flex items-center gap-1 font-medium text-forest underline-offset-4 hover:underline cursor-pointer"
             >
               <RotateCcw className="h-3 w-3" aria-hidden="true" />
-              Clear draft
+              {t.wizard.clearDraft}
             </button>
           )}
         </div>
@@ -318,8 +350,8 @@ export function AdmissionWizard() {
         <div className="border border-rule bg-ivory-warm p-6 sm:p-9">
           {step === 0 && (
             <div className="space-y-6">
-              <Eyebrow tone="accent">Step 1 · Academic Session</Eyebrow>
-              <h2 className="type-h2 text-forest">Select intended academic session</h2>
+              <Eyebrow tone="accent">{t.wizard.s1Eyebrow}</Eyebrow>
+              <h2 className="type-h2 text-forest">{t.wizard.s1Title}</h2>
               <div className="grid gap-4 sm:grid-cols-2">
                 {["2026–2027", "2027–2028"].map((ses) => (
                   <button
@@ -327,18 +359,23 @@ export function AdmissionWizard() {
                     type="button"
                     onClick={() => update("session", ses)}
                     className={cn(
-                      "border p-6 text-left transition-colors cursor-pointer",
+                      "flex items-center justify-between border p-6 text-left transition-colors cursor-pointer",
                       draft.session === ses
                         ? "border-forest bg-ivory"
                         : "border-rule bg-ivory-warm hover:border-forest/45"
                     )}
                   >
-                    <p className="font-display text-2xl text-forest tabular-nums">
-                      {ses}
-                    </p>
-                    <p className="mt-1 text-xs text-ink-muted">
-                      {ses === "2027–2028" ? "Primary open intake" : "Limited mid-year spaces"}
-                    </p>
+                    <div>
+                      <p className="font-display text-2xl text-forest tabular-nums">
+                        {ses}
+                      </p>
+                      <p className="mt-1 text-xs text-ink-muted">
+                        {ses === "2027–2028" ? t.wizard.s1Primary : t.wizard.s1Limited}
+                      </p>
+                    </div>
+                    {draft.session === ses && (
+                      <Check className="h-4 w-4 shrink-0 text-terracotta-text" aria-hidden="true" />
+                    )}
                   </button>
                 ))}
               </div>
@@ -347,8 +384,8 @@ export function AdmissionWizard() {
 
           {step === 1 && (
             <div className="space-y-6">
-              <Eyebrow tone="accent">Step 2 · Intended Class</Eyebrow>
-              <h2 className="type-h2 text-forest">Choose entry class</h2>
+              <Eyebrow tone="accent">{t.wizard.s2Eyebrow}</Eyebrow>
+              <h2 className="type-h2 text-forest">{t.wizard.s2Title}</h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 {CLASS_PROGRAMS.map((c) => (
                   <button
@@ -379,11 +416,11 @@ export function AdmissionWizard() {
 
           {step === 2 && (
             <div className="space-y-5">
-              <Eyebrow tone="accent">Step 3 · Student Information</Eyebrow>
-              <h2 className="type-h2 text-forest">About the prospective learner</h2>
+              <Eyebrow tone="accent">{t.wizard.s3Eyebrow}</Eyebrow>
+              <h2 className="type-h2 text-forest">{t.wizard.s3Title}</h2>
               <div className="grid gap-5 sm:grid-cols-2">
                 <FormField
-                  label="Child's Full Name"
+                  label={t.wizard.fields.studentName}
                   htmlFor="st-name"
                   required
                   error={fieldErrors.studentName}
@@ -398,7 +435,7 @@ export function AdmissionWizard() {
                   />
                 </FormField>
                 <FormField
-                  label="Date of Birth"
+                  label={t.wizard.fields.dob}
                   htmlFor="st-dob"
                   required
                   error={fieldErrors.dateOfBirth}
@@ -412,7 +449,7 @@ export function AdmissionWizard() {
                     onChange={(e) => update("dateOfBirth", e.target.value)}
                   />
                 </FormField>
-                <FormField label="Gender (Optional)" htmlFor="st-gender">
+                <FormField label={t.wizard.fields.gender} htmlFor="st-gender">
                   <Select
                     id="st-gender"
                     value={draft.gender}
@@ -424,7 +461,7 @@ export function AdmissionWizard() {
                     <option value="Other">Other</option>
                   </Select>
                 </FormField>
-                <FormField label="Nationality" htmlFor="st-nat">
+                <FormField label={t.wizard.fields.nationality} htmlFor="st-nat">
                   <Input
                     id="st-nat"
                     value={draft.nationality}
@@ -432,14 +469,14 @@ export function AdmissionWizard() {
                   />
                 </FormField>
               </div>
-              <FormField label="Home Address" htmlFor="st-addr">
+              <FormField label={t.wizard.fields.address} htmlFor="st-addr">
                 <Textarea
                   id="st-addr"
                   rows={2}
                   autoComplete="street-address"
                   value={draft.homeAddress}
                   onChange={(e) => update("homeAddress", e.target.value)}
-                  placeholder="Street, neighborhood, city (use fictional details)"
+                  placeholder="House, road, area, city"
                 />
               </FormField>
             </div>
@@ -447,11 +484,11 @@ export function AdmissionWizard() {
 
           {step === 3 && (
             <div className="space-y-5">
-              <Eyebrow tone="accent">Step 4 · Guardian Information</Eyebrow>
-              <h2 className="type-h2 text-forest">Primary parent or guardian</h2>
+              <Eyebrow tone="accent">{t.wizard.s4Eyebrow}</Eyebrow>
+              <h2 className="type-h2 text-forest">{t.wizard.s4Title}</h2>
               <div className="grid gap-5 sm:grid-cols-2">
                 <FormField
-                  label="Guardian Full Name"
+                  label={t.wizard.fields.guardianName}
                   htmlFor="gd-name"
                   required
                   error={fieldErrors.guardianName}
@@ -465,7 +502,7 @@ export function AdmissionWizard() {
                     placeholder="Nadia Rahman"
                   />
                 </FormField>
-                <FormField label="Relationship" htmlFor="gd-rel">
+                <FormField label={t.wizard.fields.relationship} htmlFor="gd-rel">
                   <Select
                     id="gd-rel"
                     value={draft.guardianRelation}
@@ -477,7 +514,7 @@ export function AdmissionWizard() {
                   </Select>
                 </FormField>
                 <FormField
-                  label="Email Address"
+                  label={t.wizard.fields.email}
                   htmlFor="gd-email"
                   required
                   error={fieldErrors.guardianEmail}
@@ -494,7 +531,7 @@ export function AdmissionWizard() {
                   />
                 </FormField>
                 <FormField
-                  label="Phone Number"
+                  label={t.wizard.fields.phone}
                   htmlFor="gd-phone"
                   required
                   error={fieldErrors.guardianPhone}
@@ -516,10 +553,10 @@ export function AdmissionWizard() {
 
           {step === 4 && (
             <div className="space-y-5">
-              <Eyebrow tone="accent">Step 5 · Previous Education</Eyebrow>
-              <h2 className="type-h2 text-forest">Prior school context (if applicable)</h2>
+              <Eyebrow tone="accent">{t.wizard.s5Eyebrow}</Eyebrow>
+              <h2 className="type-h2 text-forest">{t.wizard.s5Title}</h2>
               <div className="grid gap-5 sm:grid-cols-2">
-                <FormField label="Previous School / Nursery" htmlFor="pr-school">
+                <FormField label={t.wizard.fields.prevSchool} htmlFor="pr-school">
                   <Input
                     id="pr-school"
                     value={draft.previousSchool}
@@ -527,7 +564,7 @@ export function AdmissionWizard() {
                     placeholder="Leave blank if first school"
                   />
                 </FormField>
-                <FormField label="Last Class Completed" htmlFor="pr-grade">
+                <FormField label={t.wizard.fields.prevGrade} htmlFor="pr-grade">
                   <Input
                     id="pr-grade"
                     value={draft.previousGrade}
@@ -536,7 +573,7 @@ export function AdmissionWizard() {
                   />
                 </FormField>
               </div>
-              <FormField label="Interests or Learning Notes" htmlFor="pr-notes">
+              <FormField label={t.wizard.fields.notes} htmlFor="pr-notes">
                 <Textarea
                   id="pr-notes"
                   rows={3}
@@ -550,43 +587,59 @@ export function AdmissionWizard() {
 
           {step === 5 && (
             <div className="space-y-5">
-              <Eyebrow tone="accent">Step 6 · Supporting Documents</Eyebrow>
-              <h2 className="type-h2 text-forest">Attach supporting records</h2>
-              <p className="text-sm text-ink-muted">
-                PDF, JPG, or PNG · max 5 MB each. File signatures and secure
-                private storage activate in Phase 8.
-              </p>
+              <Eyebrow tone="accent">{t.wizard.s6Eyebrow}</Eyebrow>
+              <h2 className="type-h2 text-forest">{t.wizard.s6Title}</h2>
+              <p className="text-sm text-ink-muted">{t.wizard.fileHelp}</p>
               <div className="divide-y divide-rule border-t border-b border-rule">
-                {[
-                  { key: "birth", label: "Birth Certificate" },
-                  { key: "photo", label: "Recent Child Photograph" },
-                  { key: "immunization", label: "Immunization Record" },
-                  { key: "report", label: "Previous Progress Report (Optional)" },
-                ].map((doc) => (
-                  <label
-                    key={doc.key}
-                    className="flex flex-wrap items-center justify-between gap-4 py-4 cursor-pointer"
-                  >
-                    <div>
-                      <p className="text-sm font-medium text-forest">{doc.label}</p>
-                      <p className="text-xs text-ink-subtle">
-                        {draft.docs[doc.key] ?? "No file selected"}
-                      </p>
+                {(
+                  [
+                    { key: "birth", label: t.wizard.docs.birth },
+                    { key: "photo", label: t.wizard.docs.photo },
+                    { key: "immunization", label: t.wizard.docs.immunization },
+                    { key: "report", label: t.wizard.docs.report },
+                  ] as const
+                ).map((doc) => {
+                  const selected = draft.docs[doc.key];
+                  return (
+                    <div
+                      key={doc.key}
+                      className="flex flex-wrap items-center justify-between gap-4 py-4"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-forest">{doc.label}</p>
+                        <p className="truncate text-xs text-ink-subtle">
+                          {selected ?? t.wizard.noFile}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {selected && (
+                          <button
+                            type="button"
+                            onClick={() => removeFile(doc.key)}
+                            aria-label={`${t.wizard.removeFile} ${doc.label}`}
+                            className="inline-flex min-h-[40px] items-center gap-1 border border-rule-strong px-3 text-xs font-medium text-status-danger hover:border-status-danger cursor-pointer"
+                          >
+                            <X className="h-3.5 w-3.5" aria-hidden="true" />
+                            {t.wizard.removeFile}
+                          </button>
+                        )}
+                        <label className="inline-flex min-h-[40px] items-center gap-2 border border-rule-strong px-3.5 py-2 text-xs font-medium text-forest hover:border-forest cursor-pointer">
+                          <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
+                          {t.wizard.chooseFile}
+                          <input
+                            type="file"
+                            accept=".pdf,.jpg,.jpeg,.png"
+                            className="sr-only"
+                            onChange={(e) => {
+                              handleFilePick(doc.key, e.target.files?.[0]);
+                              e.target.value = "";
+                            }}
+                          />
+                        </label>
+                      </div>
                     </div>
-                    <span className="inline-flex min-h-[40px] items-center gap-2 border border-rule-strong px-3.5 py-2 text-xs font-medium text-forest hover:border-forest">
-                      <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
-                      Choose File
-                      <input
-                        type="file"
-                        accept=".pdf,.jpg,.jpeg,.png"
-                        className="sr-only"
-                        onChange={(e) =>
-                          handleFilePick(doc.key, e.target.files?.[0])
-                        }
-                      />
-                    </span>
-                  </label>
-                ))}
+                  );
+                })}
               </div>
               {fieldErrors.docs && (
                 <p role="alert" className="text-sm font-medium text-status-danger">
@@ -598,32 +651,39 @@ export function AdmissionWizard() {
 
           {step === 6 && (
             <div className="space-y-6">
-              <Eyebrow tone="accent">Step 7 · Review</Eyebrow>
-              <h2 className="type-h2 text-forest">Review application summary</h2>
+              <Eyebrow tone="accent">{t.wizard.s7Eyebrow}</Eyebrow>
+              <h2 className="type-h2 text-forest">{t.wizard.s7Title}</h2>
               <dl className="divide-y divide-rule border-t border-b border-rule text-sm">
                 <div className="flex justify-between gap-4 py-3">
-                  <dt className="text-ink-muted">Academic Session</dt>
+                  <dt className="text-ink-muted">{t.wizard.reviewLabels.session}</dt>
                   <dd className="font-medium text-forest tabular-nums">{draft.session}</dd>
                 </div>
                 <div className="flex justify-between gap-4 py-3">
-                  <dt className="text-ink-muted">Intended Class</dt>
-                  <dd className="font-medium text-forest">{selectedClass.title} ({selectedClass.ageRange})</dd>
-                </div>
-                <div className="flex justify-between gap-4 py-3">
-                  <dt className="text-ink-muted">Student</dt>
-                  <dd className="font-medium text-forest">{draft.studentName} · {draft.dateOfBirth}</dd>
-                </div>
-                <div className="flex justify-between gap-4 py-3">
-                  <dt className="text-ink-muted">Guardian</dt>
-                  <dd className="font-medium text-forest text-right">
-                    {draft.guardianName} ({draft.guardianRelation})<br />
-                    <span className="text-xs text-ink-muted">{draft.guardianEmail} · {draft.guardianPhone}</span>
+                  <dt className="text-ink-muted">{t.wizard.reviewLabels.intendedClass}</dt>
+                  <dd className="font-medium text-forest">
+                    {selectedClass.title} ({selectedClass.ageRange})
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4 py-3">
-                  <dt className="text-ink-muted">Attached Files</dt>
+                  <dt className="text-ink-muted">{t.wizard.reviewLabels.student}</dt>
+                  <dd className="font-medium text-forest">
+                    {draft.studentName} · {draft.dateOfBirth}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-4 py-3">
+                  <dt className="text-ink-muted">{t.wizard.reviewLabels.guardian}</dt>
+                  <dd className="text-right font-medium text-forest">
+                    {draft.guardianName} ({draft.guardianRelation})
+                    <br />
+                    <span className="text-xs text-ink-muted">
+                      {draft.guardianEmail} · {draft.guardianPhone}
+                    </span>
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-4 py-3">
+                  <dt className="text-ink-muted">{t.wizard.reviewLabels.files}</dt>
                   <dd className="font-medium text-forest tabular-nums">
-                    {Object.keys(draft.docs).length} selected
+                    {Object.keys(draft.docs).length} {t.wizard.reviewLabels.selectedSuffix}
                   </dd>
                 </div>
               </dl>
@@ -631,7 +691,7 @@ export function AdmissionWizard() {
                 <Checkbox
                   checked={draft.declaration}
                   onChange={(e) => update("declaration", e.target.checked)}
-                  label="I understand this is a fictional portfolio demo and that submission does not guarantee admission approval."
+                  label={t.wizard.declaration}
                 />
                 {fieldErrors.declaration && (
                   <p role="alert" className="text-sm font-medium text-status-danger">
@@ -647,23 +707,21 @@ export function AdmissionWizard() {
               <div className="mx-auto flex h-12 w-12 items-center justify-center border border-status-success/40 bg-status-success-bg text-status-success">
                 <Check className="h-5 w-5" aria-hidden="true" />
               </div>
-              <StatusBadge tone="warning">Pending Review (Demo)</StatusBadge>
-              <h2 className="type-display text-forest">Application Received</h2>
+              <StatusBadge tone="warning">{t.wizard.s8Badge}</StatusBadge>
+              <h2 className="type-display text-forest">{t.wizard.s8Title}</h2>
               <p className="font-display text-2xl tabular-nums text-terracotta-text">
                 {reference}
               </p>
               <p className="mx-auto max-w-md text-sm leading-relaxed text-ink-muted">
-                Thank you, {draft.guardianName}. This confirms receipt for{" "}
-                <strong>{draft.studentName}</strong> ({selectedClass.title},{" "}
-                {draft.session}). Remember: submission initiates review and does
-                not automatically approve admission.
+                {draft.guardianName} — {draft.studentName} ({selectedClass.title},{" "}
+                {draft.session}).
               </p>
-              <div className="pt-4 flex flex-wrap justify-center gap-3">
+              <div className="flex flex-wrap justify-center gap-3 pt-4">
                 <ButtonLink href="/admissions/status" variant="secondary">
-                  Check Status Page
+                  {t.wizard.s8StatusBtn}
                 </ButtonLink>
                 <ButtonLink href="/" variant="primary">
-                  Return Home
+                  {t.wizard.s8HomeBtn}
                 </ButtonLink>
               </div>
             </div>
@@ -675,16 +733,16 @@ export function AdmissionWizard() {
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <Button variant="secondary" onClick={goPrev} disabled={step === 0}>
                   <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                  Back
+                  {t.wizard.back}
                 </Button>
                 {step < 6 ? (
                   <Button variant="primary" onClick={goNext}>
-                    Continue
+                    {t.wizard.next}
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Button>
                 ) : (
                   <Button variant="primary" loading={submitting} onClick={submit}>
-                    Submit Application
+                    {t.wizard.submit}
                   </Button>
                 )}
               </div>

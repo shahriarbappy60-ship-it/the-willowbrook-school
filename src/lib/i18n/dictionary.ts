@@ -299,7 +299,7 @@ export const TRANSLATIONS = {
       emailLink: "Send email",
       demoNoticeTitle: "Note",
       demoNoticeBody:
-        "Contact details on this portfolio site use sample placeholders (`.example` email) and do not deliver external messages.",
+        "Contact details on this portfolio site use sample placeholders (.example email) and do not deliver external messages.",
       formTitle: "Send a Message",
       nameLabel: "Full Name",
       emailLabel: "Email Address",
@@ -336,6 +336,7 @@ export const TRANSLATIONS = {
       body: "Private account sign-in is not yet enabled on this public preview. Student and family records stay protected and are never shown publicly.",
       note: "Looking to apply or check an admission enquiry? Use the public links below.",
       homeBtn: "Return Home",
+      homeShort: "Home",
       applyLink: "Apply for Admission",
       statusLink: "Application Status",
     },
@@ -474,7 +475,7 @@ export const TRANSLATIONS = {
       galleryCaptions: {
         "g-3": "উদ্ভিদ পর্যবেক্ষণ বাগান",
         "g-2": "প্রধান পাঠকক্ষ ও গ্রন্থাগার",
-        "g-4": "জলরং ও মাটির শিল্পাংগন",
+        "g-4": "জলরং ও মাটির অ্যাতেলিয়ার",
       },
     },
     footer: {
@@ -638,7 +639,7 @@ export const TRANSLATIONS = {
       emailLink: "ইমেইল পাঠান",
       demoNoticeTitle: "নোট",
       demoNoticeBody:
-        "এই প্রদর্শনী সাইটের যোগাযোগের তথ্য কাল্পনিক (`.example` ইমেইল), তাই বাইরে কোনো বার্তা পাঠানো হয় না।",
+        "এই প্রদর্শনী সাইটের যোগাযোগের তথ্য কাল্পনিক (.example ইমেইল), তাই বাইরে কোনো বার্তা পাঠানো হয় না।",
       formTitle: "বার্তা পাঠান",
       nameLabel: "পূর্ণ নাম",
       emailLabel: "ইমেইল ঠিকানা",
@@ -675,6 +676,7 @@ export const TRANSLATIONS = {
       body: "এই উন্মুক্ত প্রদর্শনী সাইটে এখনো ব্যক্তিগত লগইন চালু করা হয়নি। শিক্ষার্থী ও পরিবারের তথ্য সর্বদা সুরক্ষিত রাখা হয়।",
       note: "আবেদন করতে বা অবস্থা জানতে নিচের সাধারণ লিংকগুলো ব্যবহার করুন।",
       homeBtn: "মূল পাতায় ফিরুন",
+      homeShort: "মূল পাতা",
       applyLink: "ভর্তির আবেদন",
       statusLink: "আবেদনের অবস্থা",
     },

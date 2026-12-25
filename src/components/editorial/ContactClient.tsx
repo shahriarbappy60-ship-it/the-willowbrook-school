@@ -13,24 +13,28 @@ import {
   Textarea,
   useToast,
 } from "@/components/ui";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
 import { SCHOOL } from "@/data/school";
 
 export function ContactClient() {
   const { toast } = useToast();
+  const { t } = useLanguage();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [topic, setTopic] = useState("Morning Visit");
+  const [topicIdx, setTopicIdx] = useState(0);
   const [message, setMessage] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [sent, setSent] = useState(false);
 
+  const selectedTopic = t.contactPage.topics[topicIdx] ?? t.contactPage.topics[0];
+  const telHref = `tel:${SCHOOL.contact.phone.replace(/\s+/g, "")}`;
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const nextErrors: Record<string, string> = {};
-    if (!name.trim()) nextErrors.name = "Please enter your full name.";
-    if (!email.includes("@")) nextErrors.email = "Please enter a valid email address.";
-    if (message.trim().length < 10)
-      nextErrors.message = "Please share at least a short sentence (10+ characters).";
+    if (!name.trim()) nextErrors.name = t.contactPage.errName;
+    if (!email.includes("@")) nextErrors.email = t.contactPage.errEmail;
+    if (message.trim().length < 10) nextErrors.message = t.contactPage.errMsg;
 
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
@@ -38,8 +42,8 @@ export function ContactClient() {
     setSent(true);
     toast({
       tone: "success",
-      title: "Enquiry logged (demo)",
-      description: "Database persistence connects in Phase 5.",
+      title: `${t.contactPage.sentTitle} ${name}`,
+      description: selectedTopic,
     });
   };
 
@@ -50,32 +54,52 @@ export function ContactClient() {
           <div className="space-y-8 lg:col-span-5">
             <div>
               <Eyebrow tone="accent" className="mb-4">
-                Campus Office
+                {t.contactPage.officeEyebrow}
               </Eyebrow>
               <div className="space-y-4 text-[15px] text-ink-muted">
                 <p className="flex items-start gap-3">
                   <MapPin className="mt-1 h-4 w-4 shrink-0 text-forest" aria-hidden="true" />
                   <span>
-                    {SCHOOL.address.line1}
+                    {t.brand.addressLine1}
                     <br />
-                    Dhaka 1212, Bangladesh
+                    {t.brand.addressLine2}
                   </span>
                 </p>
-                <p className="flex items-center gap-3">
-                  <Phone className="h-4 w-4 shrink-0 text-forest" aria-hidden="true" />
-                  <span className="tabular-nums">{SCHOOL.contact.phone}</span>
+                <p className="flex items-start gap-3">
+                  <Phone className="mt-1 h-4 w-4 shrink-0 text-forest" aria-hidden="true" />
+                  <span>
+                    <a
+                      href={telHref}
+                      className="font-medium tabular-nums text-forest underline-offset-4 hover:text-terracotta-text hover:underline"
+                    >
+                      {SCHOOL.contact.phone}
+                    </a>
+                    <span className="block text-xs text-ink-subtle">
+                      {t.contactPage.callLink}
+                    </span>
+                  </span>
                 </p>
-                <p className="flex items-center gap-3">
-                  <Mail className="h-4 w-4 shrink-0 text-forest" aria-hidden="true" />
-                  <span>{SCHOOL.contact.admissionsEmail}</span>
+                <p className="flex items-start gap-3">
+                  <Mail className="mt-1 h-4 w-4 shrink-0 text-forest" aria-hidden="true" />
+                  <span>
+                    <a
+                      href={`mailto:${SCHOOL.contact.admissionsEmail}`}
+                      className="font-medium text-forest underline-offset-4 hover:text-terracotta-text hover:underline break-all"
+                    >
+                      {SCHOOL.contact.admissionsEmail}
+                    </a>
+                    <span className="block text-xs text-ink-subtle">
+                      {t.contactPage.emailLink}
+                    </span>
+                  </span>
                 </p>
                 <p className="flex items-start gap-3">
                   <Clock className="mt-1 h-4 w-4 shrink-0 text-forest" aria-hidden="true" />
                   <span>
-                    {SCHOOL.address.hours}
+                    {t.brand.hours}
                     <br />
                     <span className="text-xs text-ink-subtle">
-                      {SCHOOL.address.admissionsHours}
+                      {t.brand.admissionsHours}
                     </span>
                   </span>
                 </p>
@@ -85,10 +109,9 @@ export function ContactClient() {
             <HairlineRule />
 
             <div className="border border-rule bg-sage-soft p-5">
-              <p className="type-eyebrow text-forest">Demo Notice</p>
+              <p className="type-eyebrow text-forest">{t.contactPage.demoNoticeTitle}</p>
               <p className="mt-2 text-xs leading-relaxed text-forest/85">
-                Contact details use fictional placeholders (`.example` email)
-                and cannot deliver real external emails.
+                {t.contactPage.demoNoticeBody}
               </p>
             </div>
           </div>
@@ -100,11 +123,11 @@ export function ContactClient() {
                   <div className="mx-auto flex h-12 w-12 items-center justify-center border border-status-success/40 bg-status-success-bg text-status-success">
                     <Check className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <h2 className="type-h2 text-forest">Thank you, {name}</h2>
+                  <h2 className="type-h2 text-forest">
+                    {t.contactPage.sentTitle} {name}
+                  </h2>
                   <p className="mx-auto max-w-md text-sm leading-relaxed text-ink-muted">
-                    Your enquiry regarding <strong>{topic}</strong> has been
-                    validated cleanly. Live triage in the Admin Dashboard arrives
-                    in Phase 6.
+                    {t.contactPage.sentBody.replace("{topic}", selectedTopic)}
                   </p>
                   <Button
                     variant="secondary"
@@ -116,16 +139,16 @@ export function ContactClient() {
                       setMessage("");
                     }}
                   >
-                    Send Another Note
+                    {t.contactPage.sendAnother}
                   </Button>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} noValidate className="space-y-5">
-                  <h2 className="type-h3 text-forest">Send an Enquiry</h2>
+                  <h2 className="type-h3 text-forest">{t.contactPage.formTitle}</h2>
                   <HairlineRule />
                   <div className="grid gap-5 sm:grid-cols-2">
                     <FormField
-                      label="Full Name"
+                      label={t.contactPage.nameLabel}
                       htmlFor="ct-name"
                       required
                       error={errors.name}
@@ -143,7 +166,7 @@ export function ContactClient() {
                       />
                     </FormField>
                     <FormField
-                      label="Email Address"
+                      label={t.contactPage.emailLabel}
                       htmlFor="ct-email"
                       required
                       error={errors.email}
@@ -163,20 +186,21 @@ export function ContactClient() {
                       />
                     </FormField>
                   </div>
-                  <FormField label="Enquiry Topic" htmlFor="ct-topic">
+                  <FormField label={t.contactPage.topicLabel} htmlFor="ct-topic">
                     <Select
                       id="ct-topic"
-                      value={topic}
-                      onChange={(e) => setTopic(e.target.value)}
+                      value={topicIdx}
+                      onChange={(e) => setTopicIdx(Number(e.target.value))}
                     >
-                      <option>Morning Visit</option>
-                      <option>Admissions &amp; Availability</option>
-                      <option>Academic Curriculum</option>
-                      <option>General Office</option>
+                      {t.contactPage.topics.map((tp, idx) => (
+                        <option key={tp} value={idx}>
+                          {tp}
+                        </option>
+                      ))}
                     </Select>
                   </FormField>
                   <FormField
-                    label="Message"
+                    label={t.contactPage.messageLabel}
                     htmlFor="ct-msg"
                     required
                     error={errors.message}
@@ -190,11 +214,11 @@ export function ContactClient() {
                         setMessage(e.target.value);
                         if (errors.message) setErrors((p) => ({ ...p, message: "" }));
                       }}
-                      placeholder="How may we help your family?"
+                      placeholder={t.contactPage.messagePlaceholder}
                     />
                   </FormField>
                   <Button type="submit" variant="primary" size="lg">
-                    Submit Enquiry
+                    {t.contactPage.submitBtn}
                   </Button>
                 </form>
               )}

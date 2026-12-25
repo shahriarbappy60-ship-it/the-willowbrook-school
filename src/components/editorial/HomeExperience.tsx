@@ -23,7 +23,7 @@ import { GALLERY_ITEMS, NEWS_ARTICLES, SCHOOL, SCHOOL_EVENTS } from "@/data/scho
 import { cn } from "@/lib/cn";
 import { EASE_EDITORIAL } from "@/lib/motion";
 
-// Three distinct campus spaces (avoids repeating the hero courtyard or principal portrait)
+// Three distinct campus scenes matching captions accurately (garden, library, art atelier)
 const HOME_GALLERY = [GALLERY_ITEMS[2], GALLERY_ITEMS[1], GALLERY_ITEMS[3]];
 
 export function HomeExperience() {
@@ -55,7 +55,7 @@ export function HomeExperience() {
         {/* 1. ART-DIRECTED HERO — Split editorial on mobile/tablet, full-bleed on desktop */}
         <section className="relative pt-[68px] lg:pt-0 lg:flex lg:min-h-[82vh] lg:w-full lg:items-end lg:overflow-hidden lg:bg-forest-deep">
           {/* Unobstructed Courtyard Photo on Mobile/Tablet; Full-bleed Backdrop on Desktop */}
-          <div className="relative h-[44svh] min-h-[280px] max-h-[430px] w-full overflow-hidden bg-forest-deep lg:static lg:h-auto lg:min-h-0 lg:max-h-none">
+          <div className="relative h-[44svh] min-h-[280px] max-h-[430px] w-full overflow-hidden bg-forest-deep lg:absolute lg:inset-0 lg:h-full lg:min-h-0 lg:max-h-none">
             <Image
               src="/images/hero-courtyard.jpg"
               alt="Sunlit arched courtyard of The Willowbrook School shaded by a weeping willow tree"
@@ -66,7 +66,7 @@ export function HomeExperience() {
             />
             <div
               aria-hidden="true"
-              className="hidden lg:block lg:absolute lg:inset-0 lg:bg-gradient-to-t lg:from-forest-deep/90 lg:via-forest-deep/42 lg:to-forest-deep/35"
+              className="hidden lg:block lg:absolute lg:inset-0 lg:bg-gradient-to-t lg:from-forest-deep/88 lg:via-forest-deep/38 lg:to-forest-deep/34"
             />
           </div>
 

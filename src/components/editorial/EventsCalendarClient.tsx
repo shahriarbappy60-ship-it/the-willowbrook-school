@@ -3,22 +3,18 @@
 import React, { useState } from "react";
 import { CalendarPlus, Clock, MapPin, Users } from "lucide-react";
 import { Button, Container, EditorialTag, Tabs } from "@/components/ui";
-import { SCHOOL, SCHOOL_EVENTS, type SchoolEvent } from "@/data/school";
+import { useLanguage } from "@/lib/i18n/LanguageContext";
+import { useLocalizedData, usePageCopy } from "@/lib/i18n/useLocalizedData";
+import { SCHOOL, SCHOOL_EVENTS } from "@/data/school";
 
-const EVENT_TABS = [
-  { id: "All", label: "All Events" },
-  { id: "Admissions", label: "Admissions" },
-  { id: "Academic", label: "Academic" },
-  { id: "Arts & Culture", label: "Arts & Culture" },
-  { id: "Community", label: "Community" },
-];
-
-function downloadIcs(evt: SchoolEvent) {
+function downloadIcs(id: string) {
+  const evt = SCHOOL_EVENTS.find((e) => e.id === id);
+  if (!evt) return;
   const cleanDate = evt.dateIso.replace(/-/g, "");
   const ics = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//The Willowbrook School//Demo Calendar//EN",
+    "PRODID:-//The Willowbrook School//Calendar//EN",
     "BEGIN:VEVENT",
     `UID:${evt.id}@willowbrook.edu.example`,
     `DTSTART:${cleanDate}T090000`,
@@ -42,17 +38,18 @@ function downloadIcs(evt: SchoolEvent) {
 }
 
 export function EventsCalendarClient() {
+  const { t } = useLanguage();
+  const copy = usePageCopy();
+  const { events } = useLocalizedData();
   const [cat, setCat] = useState("All");
   const visible =
-    cat === "All"
-      ? SCHOOL_EVENTS
-      : SCHOOL_EVENTS.filter((e) => e.category === cat);
+    cat === "All" ? events : events.filter((e) => e.category === cat);
 
   return (
     <section className="py-16 lg:py-24">
       <Container>
         <Tabs
-          tabs={EVENT_TABS}
+          tabs={[...copy.events.tabs]}
           activeId={cat}
           onChange={setCat}
           layoutId="events-category-tabs"
@@ -75,7 +72,7 @@ export function EventsCalendarClient() {
                 </span>
               </div>
               <div className="space-y-2 md:col-span-6">
-                <EditorialTag>{evt.category}</EditorialTag>
+                <EditorialTag>{evt.categoryLabel}</EditorialTag>
                 <h2 className="font-display pt-1 text-2xl text-forest lg:text-3xl">
                   {evt.title}
                 </h2>
@@ -98,10 +95,10 @@ export function EventsCalendarClient() {
                   <Button
                     variant="secondary"
                     size="sm"
-                    onClick={() => downloadIcs(evt)}
+                    onClick={() => downloadIcs(evt.id)}
                   >
                     <CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                    Add to Calendar (.ics)
+                    {t.common.addToCalendar}
                   </Button>
                 </div>
               </div>

@@ -263,7 +263,7 @@ export function Tabs({
       role="tablist"
       aria-label={ariaLabel}
       className={cn(
-        "flex flex-wrap gap-x-7 gap-y-2 border-b border-rule",
+        "flex flex-nowrap items-center gap-x-6 overflow-x-auto border-b border-rule [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
         className
       )}
     >

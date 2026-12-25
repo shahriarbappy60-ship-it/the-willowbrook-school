@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { PublicShell } from "@/components/editorial/PublicShell";
-import { PageHero } from "@/components/editorial/PageHero";
-import { EventsCalendarClient } from "@/components/editorial/EventsCalendarClient";
+import { EventsView } from "@/components/pages/PublicPageViews";
 
 export const metadata: Metadata = {
   title: "Events Calendar",
@@ -10,16 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function EventsPage() {
-  return (
-    <PublicShell>
-      <PageHero
-        size="compact"
-        eyebrow="Calendar · 2027"
-        title="Gatherings across the term."
-        description="Filter by category or export any event directly to your personal calendar (.ics)."
-        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Events" }]}
-      />
-      <EventsCalendarClient />
-    </PublicShell>
-  );
+  return <EventsView />;
 }

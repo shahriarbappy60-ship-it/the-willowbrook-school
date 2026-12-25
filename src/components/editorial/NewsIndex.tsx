@@ -4,28 +4,20 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Container, Tabs } from "@/components/ui";
-import { NEWS_ARTICLES } from "@/data/school";
-
-const CATEGORIES = [
-  { id: "All", label: "All Entries" },
-  { id: "Journal", label: "Journal" },
-  { id: "Academics", label: "Academics" },
-  { id: "Campus", label: "Campus" },
-  { id: "Community", label: "Community" },
-];
+import { useLocalizedData, usePageCopy } from "@/lib/i18n/useLocalizedData";
 
 export function NewsIndex() {
+  const copy = usePageCopy();
+  const { news } = useLocalizedData();
   const [cat, setCat] = useState("All");
   const filtered =
-    cat === "All"
-      ? NEWS_ARTICLES
-      : NEWS_ARTICLES.filter((a) => a.category === cat);
+    cat === "All" ? news : news.filter((a) => a.category === cat);
 
   return (
     <section className="py-16 lg:py-24">
       <Container>
         <Tabs
-          tabs={CATEGORIES}
+          tabs={[...copy.news.tabs]}
           activeId={cat}
           onChange={setCat}
           layoutId="news-category-tabs"
@@ -46,7 +38,7 @@ export function NewsIndex() {
                   />
                 </div>
                 <p className="type-eyebrow mt-5 text-terracotta-text">
-                  {article.category} · {article.displayDate}
+                  {article.categoryLabel} · {article.displayDate}
                 </p>
                 <h2 className="font-display mt-2 text-2xl leading-snug text-forest transition-colors group-hover:text-terracotta-text">
                   {article.title}
@@ -55,7 +47,7 @@ export function NewsIndex() {
                   {article.excerpt}
                 </p>
                 <p className="mt-4 text-xs text-ink-subtle">
-                  By {article.author} · {article.readTime}
+                  {copy.news.byLabel} {article.author} · {article.readTime}
                 </p>
               </Link>
             </article>

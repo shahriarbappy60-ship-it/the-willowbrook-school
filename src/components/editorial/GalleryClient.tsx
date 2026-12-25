@@ -4,25 +4,16 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Container, Dialog, Tabs } from "@/components/ui";
-import { GALLERY_ITEMS } from "@/data/school";
-import { cn } from "@/lib/cn";
-
-const ALBUMS = [
-  { id: "All", label: "All Plates" },
-  { id: "Campus", label: "Campus" },
-  { id: "Reading", label: "Reading" },
-  { id: "Nature", label: "Nature" },
-  { id: "Studios", label: "Studios" },
-];
+import { useLocalizedData, usePageCopy } from "@/lib/i18n/useLocalizedData";
 
 export function GalleryClient() {
+  const copy = usePageCopy();
+  const { gallery } = useLocalizedData();
   const [album, setAlbum] = useState("All");
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
 
   const items =
-    album === "All"
-      ? GALLERY_ITEMS
-      : GALLERY_ITEMS.filter((g) => g.album === album);
+    album === "All" ? gallery : gallery.filter((g) => g.album === album);
 
   const selected = selectedIdx !== null ? items[selectedIdx] ?? null : null;
 
@@ -45,7 +36,7 @@ export function GalleryClient() {
     <section className="py-14 lg:py-20">
       <Container>
         <Tabs
-          tabs={ALBUMS}
+          tabs={[...copy.gallery.tabs]}
           activeId={album}
           onChange={(next) => {
             setAlbum(next);
@@ -56,20 +47,15 @@ export function GalleryClient() {
           className="mb-10"
         />
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item, idx) => (
             <button
               key={item.id}
               type="button"
               onClick={() => setSelectedIdx(idx)}
-              className="group flex flex-col text-left cursor-pointer"
+              className="group flex h-full flex-col text-left cursor-pointer"
             >
-              <div
-                className={cn(
-                  "relative w-full overflow-hidden bg-ivory-muted",
-                  item.aspect === "tall" ? "aspect-[3/4]" : "aspect-[4/3]"
-                )}
-              >
+              <div className="relative aspect-[4/3] w-full overflow-hidden bg-ivory-muted">
                 <Image
                   src={item.image}
                   alt={item.imageAlt}
@@ -79,9 +65,9 @@ export function GalleryClient() {
                 />
               </div>
               <span className="type-eyebrow mt-4 text-terracotta-text">
-                {item.album}
+                {item.albumLabel}
               </span>
-              <span className="font-display mt-1 text-xl text-forest group-hover:text-terracotta-text transition-colors">
+              <span className="font-display mt-1 text-xl text-forest transition-colors group-hover:text-terracotta-text">
                 {item.title}
               </span>
               <span className="mt-1 text-xs leading-relaxed text-ink-muted">
@@ -102,12 +88,13 @@ export function GalleryClient() {
           selectedIdx !== null ? (
             <div className="flex w-full items-center justify-between">
               <span className="text-xs tabular-nums text-ink-muted">
-                Plate {selectedIdx + 1} of {items.length}
+                {copy.gallery.plateLabel} {selectedIdx + 1} {copy.gallery.ofLabel}{" "}
+                {items.length}
               </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  aria-label="Previous plate"
+                  aria-label={copy.gallery.prevLabel}
                   onClick={() =>
                     setSelectedIdx((selectedIdx - 1 + items.length) % items.length)
                   }
@@ -117,7 +104,7 @@ export function GalleryClient() {
                 </button>
                 <button
                   type="button"
-                  aria-label="Next plate"
+                  aria-label={copy.gallery.nextLabel}
                   onClick={() => setSelectedIdx((selectedIdx + 1) % items.length)}
                   className="inline-flex h-10 w-10 items-center justify-center border border-rule-strong text-forest hover:border-forest cursor-pointer"
                 >

@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { PublicShell } from "@/components/editorial/PublicShell";
-import { PageHero } from "@/components/editorial/PageHero";
-import { GalleryClient } from "@/components/editorial/GalleryClient";
+import { GalleryView } from "@/components/pages/PublicPageViews";
 
 export const metadata: Metadata = {
   title: "Gallery",
@@ -10,15 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function GalleryPage() {
-  return (
-    <PublicShell>
-      <PageHero
-        eyebrow="Gallery"
-        title="Light, timber, and quiet afternoons."
-        description="Select any plate to inspect it closely. Generated editorial photography represents the fictional Willowbrook aesthetic."
-        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Gallery" }]}
-      />
-      <GalleryClient />
-    </PublicShell>
-  );
+  return <GalleryView />;
 }

@@ -1,0 +1,17 @@
+import { chromium } from "playwright";
+import AxeBuilder from "@axe-core/playwright";
+const b = await chromium.launch({ channel: "chrome", headless: true });
+const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+await p.goto("http://127.0.0.1:3102/login", { waitUntil: "load" });
+await p.waitForTimeout(300);
+const enOv = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+const enAxe = (await new AxeBuilder({ page: p }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations.length;
+await p.screenshot({ path: "tests/artifacts/audit-4-5/login-mobile-en-fixed.png" });
+await p.getByRole("button", { name: "বাংলা" }).click();
+await p.waitForTimeout(250);
+const bnOv = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+const bnAxe = (await new AxeBuilder({ page: p }).withTags(["wcag2a", "wcag2aa"]).analyze()).violations.length;
+await p.screenshot({ path: "tests/artifacts/audit-4-5/login-mobile-bn-fixed.png" });
+console.log(JSON.stringify({ enOv, enAxe, bnOv, bnAxe }));
+await b.close();
+if (enOv || bnOv || enAxe || bnAxe) process.exit(1);

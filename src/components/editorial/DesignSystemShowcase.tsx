@@ -111,7 +111,7 @@ export function DesignSystemShowcase() {
           <WillowbrookWordmark showBengali className="hidden sm:inline-flex" />
           <div className="flex shrink-0 items-center gap-3">
             <EditorialTag className="hidden md:inline-block">
-              Phase 2 · Design System
+              Design System
             </EditorialTag>
             <ButtonLink href="/" variant="secondary" size="sm">
               Home

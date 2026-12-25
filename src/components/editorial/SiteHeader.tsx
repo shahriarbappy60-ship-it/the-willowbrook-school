@@ -24,13 +24,24 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
   const isDesktopOverlay = overlayHero && !scrolled && !mobileOpen;
 
   const links = [
-    { label: t.nav.about, href: "/about" },
-    { label: t.nav.academics, href: "/academics" },
-    { label: t.nav.admissions, href: "/admissions" },
-    { label: t.nav.campus, href: "/campus-life" },
-    { label: t.nav.news, href: "/news" },
-    { label: t.nav.contact, href: "/contact" },
+    {
+      label: t.nav.about,
+      href: "/about",
+      match: ["/about", "/philosophy", "/leadership", "/faculty"],
+    },
+    { label: t.nav.academics, href: "/academics", match: ["/academics"] },
+    { label: t.nav.admissions, href: "/admissions", match: ["/admissions"] },
+    {
+      label: t.nav.campus,
+      href: "/campus-life",
+      match: ["/campus-life", "/facilities", "/activities", "/gallery", "/events"],
+    },
+    { label: t.nav.news, href: "/news", match: ["/news"] },
+    { label: t.nav.contact, href: "/contact", match: ["/contact"] },
   ];
+
+  const isNavActive = (match: string[]) =>
+    match.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 32);
@@ -92,7 +103,7 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
             className="hidden lg:flex lg:items-center lg:gap-7 xl:gap-8"
           >
             {links.map((link) => {
-              const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
+              const active = isNavActive(link.match);
               return (
                 <Link
                   key={link.href}
@@ -193,7 +204,7 @@ export function SiteHeader({ overlayHero = false }: { overlayHero?: boolean }) {
 
                 <nav aria-label="Mobile primary navigation" className="divide-y divide-rule">
                   {links.map((link) => {
-                    const active = pathname === link.href || pathname.startsWith(`${link.href}/`);
+                    const active = isNavActive(link.match);
                     return (
                       <Link
                         key={link.href}
