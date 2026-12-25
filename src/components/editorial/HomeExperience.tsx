@@ -57,7 +57,7 @@ export function HomeExperience() {
 
       <main id="main-content">
         {/* Mobile-first editorial home experience */}
-        <section className="overflow-hidden bg-[var(--m-cream)] pb-8 lg:hidden">
+        <section className="overflow-hidden bg-[var(--m-cream)] pb-8 pt-[68px] lg:hidden">
           <div className="relative h-[43svh] min-h-[290px] max-h-[430px] overflow-hidden bg-[var(--m-green)]">
             <Image src="/images/hero-courtyard.jpg" alt="The Willowbrook School courtyard" fill priority sizes="100vw" className="object-cover object-[60%_55%]" />
             <div className="absolute inset-0 bg-gradient-to-t from-[var(--m-green)] via-[var(--m-green)]/15 to-transparent" />
