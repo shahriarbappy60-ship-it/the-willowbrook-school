@@ -283,3 +283,13 @@
     border-color: #d4d4d4 !important;
   }
 }
+
+
+/* Mobile editorial home palette */
+:root {
+  --m-green: #1f382e;
+  --m-gold: #f0b13e;
+  --m-peach: #eeb28b;
+  --m-cream: #f2ead8;
+  --m-mist: #edf0ea;
+}
