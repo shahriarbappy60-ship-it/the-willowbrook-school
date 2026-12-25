@@ -56,33 +56,106 @@ export function HomeExperience() {
       <SiteHeader overlayHero />
 
       <main id="main-content">
-        {/* Mobile-first editorial home experience */}
-        <section className="overflow-hidden bg-[var(--m-cream)] pb-8 pt-[68px] lg:hidden">
-          <div className="relative h-[43svh] min-h-[290px] max-h-[430px] overflow-hidden bg-[var(--m-green)]">
-            <Image src="/images/hero-courtyard.jpg" alt="The Willowbrook School courtyard" fill priority sizes="100vw" className="object-cover object-[60%_55%]" />
-            <div className="absolute inset-0 bg-gradient-to-t from-[var(--m-green)] via-[var(--m-green)]/15 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 px-6 pb-7 text-white sm:px-8">
-              <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--m-peach)]">{t.home.mobile.eyebrow}</p>
-              <h1 className="max-w-[19ch] font-display text-[2.55rem] leading-[1.04] tracking-[-0.035em] sm:text-5xl">{t.home.mobile.title} <em className="font-normal text-[var(--m-peach)]">{t.home.mobile.highlight}</em></h1>
-              <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/85">{t.home.mobile.subtitle}</p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <ButtonLink href="/admissions/apply" className="min-h-11 border-0 bg-[var(--m-gold)] px-5 text-sm font-semibold text-[var(--m-green)] hover:bg-[#f6c66d]">{t.home.mobile.apply}</ButtonLink>
-                <Link href="/contact" className="inline-flex min-h-11 items-center justify-center border border-white/65 px-5 text-sm font-medium text-white">{t.home.mobile.visit}</Link>
+        {/* Mobile homepage — matched to the supplied visual reference */}
+        <section className="bg-[var(--m-cream)] pt-[68px] lg:hidden">
+          <div className="relative h-[63.5svh] min-h-[460px] max-h-[560px] overflow-hidden bg-[var(--m-green)]">
+            <Image
+              src="/images/hero-courtyard.jpg"
+              alt="The Willowbrook School courtyard"
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover object-[60%_55%]"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[var(--m-green)] via-[var(--m-green)]/25 to-[var(--m-green)]/5" />
+            <div className="absolute inset-x-0 bottom-0 px-5 pb-6 text-white sm:px-8 sm:pb-8">
+              <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.19em] text-[var(--m-peach)]">
+                {t.home.mobile.eyebrow}
+              </p>
+              <h1 className="max-w-[19ch] font-display text-[2.45rem] leading-[1.04] tracking-[-0.035em] sm:text-5xl">
+                {t.home.mobile.title}{" "}
+                <em className="font-normal text-[var(--m-peach)]">{t.home.mobile.highlight}</em>
+                {t.home.mobile.ending}
+              </h1>
+              <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-white/85 sm:text-base">
+                {t.home.mobile.subtitle}
+              </p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <ButtonLink
+                  href="/admissions/apply"
+                  className="min-h-[42px] rounded-md border-0 bg-[var(--m-gold)] px-4 text-sm font-semibold text-[var(--m-green)] hover:bg-[#f6c66d]"
+                >
+                  {t.home.mobile.apply}
+                  <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                </ButtonLink>
+                <Link
+                  href="/contact"
+                  className="inline-flex min-h-[42px] items-center justify-center rounded-md border border-white/75 px-4 text-sm font-medium text-white transition-colors hover:bg-white/10"
+                >
+                  {t.home.mobile.visit}
+                  <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                </Link>
               </div>
             </div>
           </div>
-          <div className="mx-5 -mt-px border-b border-[var(--m-green)]/15 bg-white px-5 py-4 sm:mx-8">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--m-green)]">{t.home.mobile.admissionsEyebrow}</p>
-            <p className="mt-1 font-display text-xl leading-snug text-[var(--m-green)]">{t.home.mobile.admissionsTitle}</p>
-            <Link href="/admissions" className="mt-2 inline-flex min-h-11 items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-[var(--m-green)]">{t.home.mobile.admissionsLink}<ArrowUpRight className="h-4 w-4" /></Link>
-          </div>
-          <div className="px-5 pt-7 sm:px-8">
-            <div className="mb-4 flex items-end justify-between"><div><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--m-green)]/65">{t.home.mobile.exploreEyebrow}</p><h2 className="mt-1 font-display text-2xl text-[var(--m-green)]">{t.home.mobile.exploreTitle}</h2></div></div>
-            <div className="grid grid-cols-2 gap-3">
-              <Link href="/admissions" className="flex min-h-[116px] flex-col justify-between border border-[var(--m-green)]/10 bg-white p-4 text-[var(--m-green)]"><GraduationCap className="h-5 w-5" /><span className="text-sm font-semibold">{t.home.mobile.admissionCard}</span></Link>
-              <Link href="/academics" className="flex min-h-[116px] flex-col justify-between border border-[var(--m-green)]/10 bg-white p-4 text-[var(--m-green)]"><CalendarDays className="h-5 w-5" /><span className="text-sm font-semibold">{t.home.mobile.routineCard}</span></Link>
-              <Link href="/login" className="flex min-h-[116px] flex-col justify-between border border-[var(--m-green)]/10 bg-white p-4 text-[var(--m-green)]"><ClipboardCheck className="h-5 w-5" /><span className="text-sm font-semibold">{t.home.mobile.resultsCard}</span></Link>
-              <Link href="/contact" className="flex min-h-[116px] flex-col justify-between border border-[var(--m-green)]/10 bg-white p-4 text-[var(--m-green)]"><Mail className="h-5 w-5" /><span className="text-sm font-semibold">{t.home.mobile.contactCard}</span></Link>
+
+          <Link
+            href="/admissions"
+            className="flex min-h-[36px] items-center justify-between border-b border-[#d9cda9] bg-[#f1ead7] px-5 py-2.5 text-[var(--m-green)]"
+          >
+            <span className="flex items-center gap-3 text-[13px] font-semibold sm:text-sm">
+              <GraduationCap className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
+              {t.home.mobile.admissionsBanner}
+            </span>
+            <ChevronRight className="h-5 w-5 shrink-0" aria-hidden="true" />
+          </Link>
+
+          <div className="bg-[#e9eee8] px-5 py-5 sm:px-8">
+            <div className="grid grid-cols-2 gap-2.5">
+              <Link
+                href="/admissions"
+                className="flex min-h-[55px] items-center gap-2.5 rounded-[8px] border border-[var(--m-green)]/15 bg-white/35 px-3 py-2.5 text-[var(--m-green)] transition-colors hover:bg-white/70"
+              >
+                <FileSearch className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[14px] font-semibold leading-tight">{t.home.mobile.admissionCard}</span>
+                  <span className="mt-1 block text-[11px] leading-tight text-[var(--m-green)]/75">{t.home.mobile.admissionCardSub}</span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-[var(--m-green)]/65" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/academics"
+                className="flex min-h-[55px] items-center gap-2.5 rounded-[8px] border border-[var(--m-green)]/15 bg-white/35 px-3 py-2.5 text-[var(--m-green)] transition-colors hover:bg-white/70"
+              >
+                <CalendarDays className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[14px] font-semibold leading-tight">{t.home.mobile.routineCard}</span>
+                  <span className="mt-1 block text-[11px] leading-tight text-[var(--m-green)]/75">{t.home.mobile.routineCardSub}</span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-[var(--m-green)]/65" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/login"
+                className="flex min-h-[55px] items-center gap-2.5 rounded-[8px] border border-[var(--m-green)]/15 bg-white/35 px-3 py-2.5 text-[var(--m-green)] transition-colors hover:bg-white/70"
+              >
+                <ClipboardCheck className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[14px] font-semibold leading-tight">{t.home.mobile.resultsCard}</span>
+                  <span className="mt-1 block text-[11px] leading-tight text-[var(--m-green)]/75">{t.home.mobile.resultsCardSub}</span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-[var(--m-green)]/65" aria-hidden="true" />
+              </Link>
+              <Link
+                href="/contact"
+                className="flex min-h-[55px] items-center gap-2.5 rounded-[8px] border border-[var(--m-green)]/15 bg-white/35 px-3 py-2.5 text-[var(--m-green)] transition-colors hover:bg-white/70"
+              >
+                <Mail className="h-5 w-5 shrink-0" aria-hidden="true" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[14px] font-semibold leading-tight">{t.home.mobile.contactCard}</span>
+                  <span className="mt-1 block text-[11px] leading-tight text-[var(--m-green)]/75">{t.home.mobile.contactCardSub}</span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-[var(--m-green)]/65" aria-hidden="true" />
+              </Link>
             </div>
           </div>
         </section>
