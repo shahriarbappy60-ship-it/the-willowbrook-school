@@ -111,17 +111,7 @@ export function PageHero({
             >
               {title}
             </h1>
-            {bengaliEcho && (
-              <p
-                lang="bn"
-                className={cn(
-                  "font-bengali-serif mt-3 text-base sm:text-lg",
-                  isDark ? "text-sage/85" : "text-forest/80"
-                )}
-              >
-                {bengaliEcho}
-              </p>
-            )}
+            {bengaliEcho ? null : null}
           </div>
           {(description || action) && (
             <div className="flex flex-col items-start gap-4 lg:col-span-4 lg:pb-1">

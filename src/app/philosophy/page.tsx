@@ -48,12 +48,6 @@ export default function PhilosophyPage() {
                 </div>
                 <div className="lg:col-span-4">
                   <h2 className="type-h2 text-forest">{pillar.title}</h2>
-                  <p
-                    lang="bn"
-                    className="font-bengali-serif mt-2 text-lg text-ink-muted"
-                  >
-                    {pillar.bengali}
-                  </p>
                 </div>
                 <div className="lg:col-span-6">
                   <p className="type-lead text-ink-muted">

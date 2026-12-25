@@ -34,22 +34,22 @@ export function QuickSearch({
 
   const staticPages = useMemo<SearchEntry[]>(
     () => [
-      { title: t.nav.children.aboutSchool.label, subtitle: t.nav.children.aboutSchool.desc, category: "Page", href: "/about", keywords: "history founded 2008 mission vision about" },
-      { title: t.nav.children.philosophy.label, subtitle: t.nav.children.philosophy.desc, category: "Page", href: "/philosophy", keywords: "pedagogy inquiry bengali approach philosophy" },
-      { title: t.nav.children.leadership.label, subtitle: t.nav.children.leadership.desc, category: "Page", href: "/leadership", keywords: "principal nandita rahman head leadership" },
-      { title: t.nav.children.faculty.label, subtitle: t.nav.children.faculty.desc, category: "Page", href: "/faculty", keywords: "teachers staff educators faculty" },
-      { title: t.nav.children.academicsOverview.label, subtitle: t.nav.children.academicsOverview.desc, category: "Page", href: "/academics", keywords: "curriculum classes subjects academics" },
-      { title: t.nav.children.admissionsOverview.label, subtitle: t.nav.children.admissionsOverview.desc, category: "Page", href: "/admissions", keywords: "fees tuition apply documents requirements admissions" },
-      { title: t.nav.children.applyOnline.label, subtitle: t.nav.children.applyOnline.desc, category: "Admissions", href: "/admissions/apply", keywords: "application form enroll register apply" },
-      { title: t.nav.children.appStatus.label, subtitle: t.nav.children.appStatus.desc, category: "Admissions", href: "/admissions/status", keywords: "status reference track application" },
-      { title: t.nav.children.campusLife.label, subtitle: t.nav.children.campusLife.desc, category: "Page", href: "/campus-life", keywords: "hours schedule lunch dining care campus" },
-      { title: t.nav.children.facilities.label, subtitle: t.nav.children.facilities.desc, category: "Page", href: "/facilities", keywords: "library garden atelier classroom facilities" },
-      { title: t.nav.children.activities.label, subtitle: t.nav.children.activities.desc, category: "Page", href: "/activities", keywords: "clubs music art yoga athletics activities" },
-      { title: t.nav.children.events.label, subtitle: t.nav.children.events.desc, category: "Page", href: "/events", keywords: "calendar dates open morning ics events" },
-      { title: t.nav.children.gallery.label, subtitle: t.nav.children.gallery.desc, category: "Page", href: "/gallery", keywords: "photos images pictures gallery" },
-      { title: t.nav.children.contact.label, subtitle: t.nav.children.contact.desc, category: "Page", href: "/contact", keywords: "address phone email visit tour map contact" },
-      { title: t.nav.children.faq.label, subtitle: t.nav.children.faq.desc, category: "Page", href: "/faq", keywords: "questions help hours age faq" },
-      { title: t.footer.portalLink, subtitle: "Admin, Teacher & Parent access", category: "Portal", href: "/login", keywords: "login portal parent teacher admin" },
+      { title: t.footer.about, subtitle: "Story, mission & vision", category: "Page", href: "/about", keywords: "history founded 2008 mission vision about" },
+      { title: t.footer.philosophy, subtitle: "Inquiry-led learning", category: "Page", href: "/philosophy", keywords: "pedagogy inquiry philosophy" },
+      { title: t.footer.leadership, subtitle: "Principal's message", category: "Page", href: "/leadership", keywords: "principal nandita rahman head leadership" },
+      { title: t.footer.faculty, subtitle: "Educator directory", category: "Page", href: "/faculty", keywords: "teachers staff educators faculty" },
+      { title: t.footer.academics, subtitle: "Early Years to Grade 5", category: "Page", href: "/academics", keywords: "curriculum classes subjects academics" },
+      { title: t.footer.admissions, subtitle: "Process, documents & tuition", category: "Page", href: "/admissions", keywords: "fees tuition apply documents requirements admissions" },
+      { title: t.footer.apply, subtitle: "8-step application form", category: "Admissions", href: "/admissions/apply", keywords: "application form enroll register apply" },
+      { title: t.footer.status, subtitle: "Reference lookup", category: "Admissions", href: "/admissions/status", keywords: "status reference track application" },
+      { title: t.footer.campusLife, subtitle: "Daily rhythm & care", category: "Page", href: "/campus-life", keywords: "hours schedule lunch dining care campus" },
+      { title: t.footer.facilities, subtitle: "Courtyard, library & studios", category: "Page", href: "/facilities", keywords: "library garden atelier classroom facilities" },
+      { title: t.footer.activities, subtitle: "Choir, ceramics & clubs", category: "Page", href: "/activities", keywords: "clubs music art yoga athletics activities" },
+      { title: t.footer.events, subtitle: "Open mornings & recitals", category: "Page", href: "/events", keywords: "calendar dates open morning ics events" },
+      { title: t.footer.gallery, subtitle: "Campus photographs", category: "Page", href: "/gallery", keywords: "photos images pictures gallery" },
+      { title: t.footer.contact, subtitle: "Book a morning visit", category: "Page", href: "/contact", keywords: "address phone email visit tour map contact" },
+      { title: t.footer.faq, subtitle: "Common questions", category: "Page", href: "/faq", keywords: "questions help hours age faq" },
+      { title: t.footer.portals, subtitle: "Admin, Teacher & Parent access", category: "Portal", href: "/login", keywords: "login portal parent teacher admin" },
     ],
     [t]
   );
@@ -65,7 +65,7 @@ export function QuickSearch({
     const news = NEWS_ARTICLES.map((a) => ({
       title: a.title,
       subtitle: a.displayDate,
-      category: "Journal",
+      category: "News",
       href: `/news/${a.slug}`,
       keywords: `${a.category} ${a.author} ${a.excerpt}`,
     }));
