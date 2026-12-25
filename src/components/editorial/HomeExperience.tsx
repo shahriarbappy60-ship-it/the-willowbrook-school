@@ -12,6 +12,10 @@ import {
   FileSearch,
   HelpCircle,
   Phone,
+  GraduationCap,
+  CalendarDays,
+  ClipboardCheck,
+  Mail,
 } from "lucide-react";
 import { motion } from "motion/react";
 import { ButtonLink, Container, Dialog, Eyebrow } from "@/components/ui";
@@ -52,8 +56,39 @@ export function HomeExperience() {
       <SiteHeader overlayHero />
 
       <main id="main-content">
-        {/* 1. ART-DIRECTED HERO — Split editorial on mobile/tablet, full-bleed on desktop */}
-        <section className="relative pt-[68px] lg:pt-0 lg:flex lg:min-h-[82vh] lg:w-full lg:items-end lg:overflow-hidden lg:bg-forest-deep">
+        {/* Mobile-first editorial home experience */}
+        <section className="overflow-hidden bg-[var(--m-cream)] pb-8 lg:hidden">
+          <div className="relative h-[43svh] min-h-[290px] max-h-[430px] overflow-hidden bg-[var(--m-green)]">
+            <Image src="/images/hero-courtyard.jpg" alt="The Willowbrook School courtyard" fill priority sizes="100vw" className="object-cover object-[60%_55%]" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[var(--m-green)] via-[var(--m-green)]/15 to-transparent" />
+            <div className="absolute inset-x-0 bottom-0 px-6 pb-7 text-white sm:px-8">
+              <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--m-peach)]">{t.home.mobile.eyebrow}</p>
+              <h1 className="max-w-[19ch] font-display text-[2.55rem] leading-[1.04] tracking-[-0.035em] sm:text-5xl">{t.home.mobile.title} <em className="font-normal text-[var(--m-peach)]">{t.home.mobile.highlight}</em></h1>
+              <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/85">{t.home.mobile.subtitle}</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <ButtonLink href="/admissions/apply" className="min-h-11 border-0 bg-[var(--m-gold)] px-5 text-sm font-semibold text-[var(--m-green)] hover:bg-[#f6c66d]">{t.home.mobile.apply}</ButtonLink>
+                <Link href="/contact" className="inline-flex min-h-11 items-center justify-center border border-white/65 px-5 text-sm font-medium text-white">{t.home.mobile.visit}</Link>
+              </div>
+            </div>
+          </div>
+          <div className="mx-5 -mt-px border-b border-[var(--m-green)]/15 bg-white px-5 py-4 sm:mx-8">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--m-green)]">{t.home.mobile.admissionsEyebrow}</p>
+            <p className="mt-1 font-display text-xl leading-snug text-[var(--m-green)]">{t.home.mobile.admissionsTitle}</p>
+            <Link href="/admissions" className="mt-2 inline-flex min-h-11 items-center gap-2 text-xs font-semibold uppercase tracking-[0.1em] text-[var(--m-green)]">{t.home.mobile.admissionsLink}<ArrowUpRight className="h-4 w-4" /></Link>
+          </div>
+          <div className="px-5 pt-7 sm:px-8">
+            <div className="mb-4 flex items-end justify-between"><div><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--m-green)]/65">{t.home.mobile.exploreEyebrow}</p><h2 className="mt-1 font-display text-2xl text-[var(--m-green)]">{t.home.mobile.exploreTitle}</h2></div></div>
+            <div className="grid grid-cols-2 gap-3">
+              <Link href="/admissions" className="flex min-h-[116px] flex-col justify-between border border-[var(--m-green)]/10 bg-white p-4 text-[var(--m-green)]"><GraduationCap className="h-5 w-5" /><span className="text-sm font-semibold">{t.home.mobile.admissionCard}</span></Link>
+              <Link href="/academics" className="flex min-h-[116px] flex-col justify-between border border-[var(--m-green)]/10 bg-white p-4 text-[var(--m-green)]"><CalendarDays className="h-5 w-5" /><span className="text-sm font-semibold">{t.home.mobile.routineCard}</span></Link>
+              <Link href="/login" className="flex min-h-[116px] flex-col justify-between border border-[var(--m-green)]/10 bg-white p-4 text-[var(--m-green)]"><ClipboardCheck className="h-5 w-5" /><span className="text-sm font-semibold">{t.home.mobile.resultsCard}</span></Link>
+              <Link href="/contact" className="flex min-h-[116px] flex-col justify-between border border-[var(--m-green)]/10 bg-white p-4 text-[var(--m-green)]"><Mail className="h-5 w-5" /><span className="text-sm font-semibold">{t.home.mobile.contactCard}</span></Link>
+            </div>
+          </div>
+        </section>
+
+        {/* 1. ART-DIRECTED HERO — desktop layout retained */}
+        <section className="hidden relative pt-[68px] lg:pt-0 lg:flex lg:min-h-[82vh] lg:w-full lg:items-end lg:overflow-hidden lg:bg-forest-deep">
           {/* Unobstructed Courtyard Photo on Mobile/Tablet; Full-bleed Backdrop on Desktop */}
           <div className="relative h-[44svh] min-h-[280px] max-h-[430px] w-full overflow-hidden bg-forest-deep lg:absolute lg:inset-0 lg:h-full lg:min-h-0 lg:max-h-none">
             <Image
@@ -144,7 +179,7 @@ export function HomeExperience() {
         {/* 1b. QUICK ESSENTIALS STRIP — instant access to Hours, Phone, Status & FAQ */}
         <section
           aria-label="Quick information"
-          className="border-b border-rule bg-ivory-warm"
+          className="hidden border-b border-rule bg-ivory-warm lg:block"
         >
           <Container>
             <div className="grid divide-y divide-rule sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
