@@ -1,26 +1,265 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Core Brand Palette */
+  --ivory: #f7f5ef;
+  --ivory-warm: #fbfaf6;
+  --ivory-muted: #eeebe2;
+  --forest: #202c25;
+  --forest-soft: #2b3a31;
+  --forest-deep: #161f1a;
+  --terracotta: #b96f52;
+  --terracotta-text: #964f35; /* WCAG AA >= 5.1:1 on #F7F5EF */
+  --terracotta-soft: #f1e3dc;
+  --sage: #d9dfd3;
+  --sage-soft: #e8ece3;
+  --charcoal: #252525;
+
+  /* Editorial Neutrals & Rules */
+  --ink-muted: #525954; /* WCAG AA >= 6.4:1 on #F7F5EF */
+  --ink-subtle: #666c67; /* WCAG AA >= 4.7:1 on #F7F5EF */
+  --rule: #d6d1c6;
+  --rule-strong: #bdb6a7;
+  --rule-dark: rgba(247, 245, 239, 0.16);
+  --rule-dark-strong: rgba(247, 245, 239, 0.3);
+
+  /* Semantic Status Tokens (AA-verified text on soft tint) */
+  --status-success: #26593d;
+  --status-success-bg: #e4efe8;
+  --status-warning: #805113;
+  --status-warning-bg: #f4ebdc;
+  --status-danger: #8c2f26;
+  --status-danger-bg: #f6e4e2;
+  --status-info: #284f63;
+  --status-info-bg: #e5eef2;
+
+  /* Layout Rhythm */
+  --header-height: 76px;
+  --container-max: 1440px;
+
+  /* Default surface */
+  --background: var(--ivory);
+  --foreground: var(--charcoal);
 }
 
 @theme inline {
+  /* Colors */
+  --color-ivory: var(--ivory);
+  --color-ivory-warm: var(--ivory-warm);
+  --color-ivory-muted: var(--ivory-muted);
+  --color-forest: var(--forest);
+  --color-forest-soft: var(--forest-soft);
+  --color-forest-deep: var(--forest-deep);
+  --color-terracotta: var(--terracotta);
+  --color-terracotta-text: var(--terracotta-text);
+  --color-terracotta-soft: var(--terracotta-soft);
+  --color-sage: var(--sage);
+  --color-sage-soft: var(--sage-soft);
+  --color-charcoal: var(--charcoal);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-subtle: var(--ink-subtle);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-rule-dark: var(--rule-dark);
+  --color-rule-dark-strong: var(--rule-dark-strong);
+
+  --color-status-success: var(--status-success);
+  --color-status-success-bg: var(--status-success-bg);
+  --color-status-warning: var(--status-warning);
+  --color-status-warning-bg: var(--status-warning-bg);
+  --color-status-danger: var(--status-danger);
+  --color-status-danger-bg: var(--status-danger-bg);
+  --color-status-info: var(--status-info);
+  --color-status-info-bg: var(--status-info-bg);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  /* Typography */
+  --font-display: var(--font-newsreader), var(--font-noto-serif-bengali), Georgia, serif;
+  --font-sans: var(--font-jakarta), var(--font-noto-sans-bengali), system-ui, -apple-system, sans-serif;
+  --font-bengali-serif: var(--font-noto-serif-bengali), var(--font-newsreader), serif;
+  --font-bengali-sans: var(--font-noto-sans-bengali), var(--font-jakarta), sans-serif;
+
+  /* Crisp Editorial Radii (deliberately restrained) */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 3px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    background-color: var(--ivory);
+    color: var(--charcoal);
+    scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--ivory);
+    color: var(--charcoal);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+
+  /* High-visibility, refined focus indicators for keyboard navigation */
+  :focus-visible {
+    outline: 2px solid var(--terracotta-text);
+    outline-offset: 3px;
+  }
+
+  .bg-forest :focus-visible,
+  .bg-forest-deep :focus-visible {
+    outline-color: var(--sage);
+  }
+
+  ::selection {
+    background-color: var(--forest);
+    color: var(--ivory);
+  }
+
+  /* Bengali script optical tuning so ascenders/vowel marks never clip */
+  :lang(bn),
+  .font-bengali-serif,
+  .font-bengali-sans {
+    line-height: 1.65;
+    letter-spacing: 0;
+  }
+
+  /* Respect user reduced motion preferences */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Editorial typographic utility scale */
+.type-hero {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 6.2vw, 5.5rem);
+  font-weight: 400;
+  line-height: 1.03;
+  letter-spacing: -0.028em;
+}
+
+.type-display {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 4vw, 3.6rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.022em;
+}
+
+.type-h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 2.8vw, 2.65rem);
+  font-weight: 400;
+  line-height: 1.14;
+  letter-spacing: -0.018em;
+}
+
+.type-h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  font-weight: 400;
+  line-height: 1.24;
+  letter-spacing: -0.012em;
+}
+
+.type-lead {
+  font-family: var(--font-sans);
+  font-size: clamp(1.05rem, 1.35vw, 1.22rem);
+  font-weight: 400;
+  line-height: 1.68;
+  letter-spacing: -0.005em;
+}
+
+.type-body {
+  font-family: var(--font-sans);
+  font-size: 0.96875rem; /* 15.5px */
+  line-height: 1.7;
+}
+
+.type-eyebrow {
+  font-family: var(--font-sans);
+  font-size: 0.71875rem; /* 11.5px */
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.type-caption {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.editorial-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.editorial-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 1px;
+  background-color: currentColor;
+  transform-origin: left center;
+  transform: scaleX(0.35);
+  opacity: 0.55;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.editorial-link:hover::after,
+.editorial-link:focus-visible::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+/* Skip link */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 100;
+  background: var(--forest);
+  color: var(--ivory);
+  padding: 10px 18px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 16px;
+}
+
+/* Tabular figures for ledgers, stats, fees, dates, attendance */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle paper grain overlay reserved only for editorial hero/dark bands if desired */
+.print-safe-break {
+  break-inside: avoid;
 }
